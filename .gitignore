@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+*.log
+
+# Real student grades. NEVER commit these: this repo is public.
+fixtures/private/*
+!fixtures/private/README.md

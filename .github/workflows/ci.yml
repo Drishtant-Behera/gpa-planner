@@ -1,0 +1,66 @@
+# Runs the tests on every push and pull request. The site deploys to GitHub Pages only from main,
+# and only after every test passes, so a rules change that breaks the tests can't ship.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # The real-transcript fixture is a repository secret, never a file in the repo. Its test prints
+      # only pass/fail, never the numbers. Without the secret (e.g. on pull requests from forks), it is skipped.
+      - name: Write the private transcript fixture (if the secret is set)
+        env:
+          FIXTURE: ${{ secrets.REAL_TRANSCRIPT_FIXTURE }}
+        run: |
+          if [ -n "$FIXTURE" ]; then
+            printf '%s' "$FIXTURE" > fixtures/private/real-transcript.json
+            echo "Private fixture written; the real-transcript test will run."
+          else
+            echo "::warning::REAL_TRANSCRIPT_FIXTURE is not set, so the real-transcript test is skipped."
+          fi
+
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Delete the private fixture
+        if: always()
+        run: rm -f fixtures/private/real-transcript.json
+
+      - run: npm run build
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
