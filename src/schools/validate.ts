@@ -2,7 +2,7 @@
  * Checks a school config for mistakes the type system can't catch. Every school must pass this (a test
  * runs it on all of them), so a broken config can't ship.
  */
-import type { SchoolConfig } from './types';
+import { GRADE_LEVELS, type SchoolConfig } from './types';
 
 /** Returns a list of problems; an empty list means the config is fine. */
 export function validateSchool(school: SchoolConfig): string[] {
@@ -42,6 +42,12 @@ export function validateSchool(school: SchoolConfig): string[] {
     if (!levelIds.has(c.level)) say(`course "${c.name}" has unknown level ${c.level}`);
     if (c.credits === null && c.confidence !== 'Ask counselor') {
       say(`course "${c.name}" has no credits, so its confidence must be "Ask counselor"`);
+    }
+  }
+  if (!levelIds.has(school.starting.level)) say(`starting level ${school.starting.level} is unknown`);
+  for (const grade of GRADE_LEVELS) {
+    for (const subject of school.starting.subjects[grade]) {
+      if (!school.courses.some((c) => c.grade === grade && c.subject === subject)) say(`grade ${grade} has no ${subject} course to start with`);
     }
   }
   if (!levelIds.has('Career major') && school.careerMajors.length > 0) {

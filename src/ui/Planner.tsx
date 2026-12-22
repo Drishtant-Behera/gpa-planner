@@ -1,0 +1,153 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  activeYears, addCourse, findMajor, gradeIn, nextUngraded, plannedCourse, removeCourse, setCredits, setGrade, summarize, swapCourse,
+  type Entry, type Plan, type Slot,
+} from '../plan/plan';
+import type { GradeLevel, SchoolConfig } from '../schools/types';
+import { CourseRow } from './CourseRow';
+import { CoursePicker } from './CoursePicker';
+import { Scoreboard } from './Scoreboard';
+
+interface Props {
+  school: SchoolConfig;
+  plan: Plan;
+  onChange: (plan: Plan) => void;
+  onEditSetup: () => void;
+}
+
+/** Open on the last slot that already has a grade, so returning students land where they left off. */
+function startingSlot(entries: readonly Entry[]): Slot {
+  if (entries.some((e) => e.final !== null)) return 'final';
+  const used = entries.flatMap((e) => e.periods.flatMap((l, i) => (l === null ? [] : [i])));
+  return used.length > 0 ? Math.max(...used) : 0;
+}
+
+export function Planner({ school, plan, onChange, onEditSetup }: Props) {
+  const [year, setYear] = useState<GradeLevel>(plan.grade);
+  const [slot, setSlot] = useState<Slot>(() => startingSlot(plan.years[plan.grade]));
+  /** The row whose letters are showing. */
+  const [open, setOpen] = useState<number | null>(null);
+  /** The row being swapped, or 'new' when adding a course. */
+  const [picking, setPicking] = useState<number | 'new' | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const moveFocus = useRef(false);
+
+  const entries = plan.years[year];
+  // Finished years normally need only a final grade; keep marking periods reachable if some were typed.
+  const usesPeriods = year === plan.grade || entries.some((e) => e.periods.some((l) => l !== null));
+  const activeSlot: Slot = usesPeriods ? slot : 'final';
+  const graded = entries.filter((e) => gradeIn(e, activeSlot) !== null).length;
+
+  // After a letter is picked, move on: to the next course's letters, or back to the grade just entered.
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    const row = list.current?.querySelector<HTMLElement>('.course.is-open') ?? null;
+    row?.querySelector<HTMLElement>('.letters button')?.focus({ preventScroll: true });
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [open]);
+
+  const showYear = (g: GradeLevel) => {
+    setYear(g);
+    setSlot(g === plan.grade ? startingSlot(plan.years[g]) : 'final');
+    setOpen(null);
+  };
+
+  const pickLetter = (index: number, letter: string | null) => {
+    const next = setGrade(plan, year, index, activeSlot, letter);
+    onChange(next);
+    const to = letter === null ? null : nextUngraded(next.years[year], index, activeSlot);
+    if (to === null) list.current?.querySelectorAll<HTMLElement>('.grade')[index]?.focus();
+    moveFocus.current = to !== null;
+    setOpen(to);
+  };
+
+  return (
+    <main class="planner">
+      <header class="top">
+        <h1>GPA Planner</h1>
+        <p>
+          {plan.grade}th grade, {findMajor(school, plan.majorId).name}{' '}
+          <button type="button" class="link" onClick={onEditSetup}>
+            Change
+          </button>
+        </p>
+      </header>
+      <Scoreboard summary={summarize(school, plan)} />
+
+      <div class="folder">
+        <nav class="tabs" aria-label="School years">
+          {activeYears(plan).map((g) => (
+            <button key={g} type="button" aria-current={g === year ? 'true' : undefined} onClick={() => showYear(g)}>
+              {g}th
+            </button>
+          ))}
+        </nav>
+        <section class="sheet" aria-label={`${year}th grade courses`}>
+          {usesPeriods && (
+            <div class="slots" role="group" aria-label="Which grades are you entering?">
+              {[...Array(school.markingPeriods).keys(), 'final' as const].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={activeSlot === s}
+                  onClick={() => {
+                    setSlot(s);
+                    setOpen(null);
+                  }}
+                >
+                  {s === 'final' ? 'Final' : `MP${s + 1}`}
+                </button>
+              ))}
+            </div>
+          )}
+          <p class="hint">
+            {graded === 0
+              ? `Tap a grade box to add your ${activeSlot === 'final' ? 'final' : `marking period ${activeSlot + 1}`} grades. Tap a course name to swap it.`
+              : `${graded} of ${entries.length} grades added.`}
+          </p>
+          <ul class="courses" ref={list}>
+            {entries.map((entry, i) => (
+              <CourseRow
+                key={`${year}-${i}-${entry.courseId}`}
+                school={school}
+                course={plannedCourse(school, plan, entry)}
+                letter={gradeIn(entry, activeSlot)}
+                overridden={activeSlot !== 'final' && entry.final !== null}
+                open={open === i}
+                onToggle={() => setOpen(open === i ? null : i)}
+                onLetter={(l) => pickLetter(i, l)}
+                onSwap={() => setPicking(i)}
+                onCredits={(c) => onChange(setCredits(plan, year, i, c))}
+              />
+            ))}
+          </ul>
+          <button type="button" class="add" onClick={() => setPicking('new')}>
+            Add a course
+          </button>
+        </section>
+      </div>
+
+      {picking !== null && (
+        <CoursePicker
+          school={school}
+          plan={plan}
+          year={year}
+          index={picking}
+          onClose={() => setPicking(null)}
+          onPick={(id) => {
+            onChange(picking === 'new' ? addCourse(school, plan, year, id) : swapCourse(plan, year, picking, id));
+            setPicking(null);
+            setOpen(null);
+          }}
+          onRemove={() => {
+            if (picking !== 'new') onChange(removeCourse(plan, year, picking));
+            setPicking(null);
+            setOpen(null);
+          }}
+        />
+      )}
+    </main>
+  );
+}

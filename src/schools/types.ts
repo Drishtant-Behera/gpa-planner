@@ -92,6 +92,8 @@ export interface SchoolConfig {
   /** Lowest percentage the school records. */
   minimumPercent: number;
   courses: readonly Course[];
+  /** What a new plan is pre-filled with: one course per subject, at this level when the subject has it. */
+  starting: { level: string; subjects: Readonly<Record<GradeLevel, readonly string[]>> };
   careerMajors: readonly CareerMajor[];
   sources: readonly Source[];
   /** Things still to confirm, shown in the UI. */

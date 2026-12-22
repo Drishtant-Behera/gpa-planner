@@ -57,6 +57,17 @@ export const ebms: SchoolConfig = {
   minimumPercent: 50,
 
   courses: parseCourses(coursesCsv, levels.map((l) => l.id), 'data/ebms/courses.csv'),
+  // The usual subjects each year. College Prep is only a neutral starting point; students swap from there.
+  // Seniors choose their own electives, so 12th grade starts with just the required courses.
+  starting: {
+    level: 'CP',
+    subjects: {
+      9: ['English', 'Math', 'Science', 'Social studies', 'World language', 'PE', 'Health', 'Career major'],
+      10: ['English', 'Math', 'Science', 'World language', 'PE', 'Health', 'Career major'],
+      11: ['English', 'Math', 'Science', 'Social studies', 'PE', 'Health', 'Career major'],
+      12: ['English', 'Social studies', 'PE', 'Health', 'Career major'],
+    },
+  },
   careerMajors: parseCareerMajors(careerMajorsCsv, 'data/ebms/career-majors.csv'),
 
   sources: [

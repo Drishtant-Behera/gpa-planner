@@ -15,12 +15,14 @@ An unofficial GPA calculator and academic planner for East Brunswick Magnet Scho
 - Works well on phones and school Chromebooks; nothing to install.
 - Always show: "Unofficial estimate. Confirm with your counselor."
 - Free hosting (GitHub Pages via `.github/workflows/ci.yml`), no ads.
-- Ask before adding any dependency beyond the agreed ones (vite, typescript, vitest; preact at Milestone 2). Never add a backend.
+- Ask before adding any dependency beyond the agreed ones (vite, typescript, vitest, preact). Never add a backend.
 
 ## Architecture
 
 - `src/engine/`: pure functions, no DOM, the same for every school. All arithmetic is exact (`fraction.ts`, BigInt numerator/denominator); round once at the end, half-up. Never use floating-point maths or `toFixed` for GPA values.
 - `src/schools/<school>/config.ts`: the school's rules. `data/<school>/*.csv`: its catalog (edit the CSVs, not generated code; the config loads them with `?raw`). Adding a school = adding these plus an entry in `src/schools/index.ts`, never engine changes.
+- `src/plan/`: the student's plan (courses, grades, saving), pure and tested. `src/ui/`: Preact screens, no GPA maths. School colors are the variables at the top of `src/style.css`.
+- A course's final grade replaces its marking periods. New plans start at College Prep (`starting` in the config), never at a real student's schedule.
 - Each course: name, other names, grade, level, subject, credits, dual-credit flag, confidence (Confirmed / Published / Inferred / Ask counselor). The UI flags anything Inferred or Ask counselor, and any unverified rule (`unverifiedRulesUsed`).
 - Confidence is about the rules a course relies on, never about whether a particular student took it.
 
@@ -39,7 +41,7 @@ A rules change that breaks the tests must not ship: CI deploys only after all te
 ## Milestones (one at a time; a working, tested app at the end of each; get the owner's OK before starting the next)
 
 1. GPA engine + school config + tests passing + CI. **Done.**
-2. Core UI: pick grade level and career major, get pre-filled courses (credits and levels filled in), swap any course, enter letter grades, see weighted and unweighted GPA. Under a minute on a phone.
+2. Core UI: pick grade level and career major, get pre-filled courses (credits and levels filled in), swap any course, enter letter grades, see weighted and unweighted GPA. Under a minute on a phone. **Done.**
 3. What-if: change any grade or level and see the GPA change. "AP vs Honors": the AP grade needed to beat a given Honors grade.
 4. Four-year planner: projected GPA through 12th grade.
 5. Import by copy-paste from the Genesis grades page, parsed in the browser. Names can be cut off ("Manufacturing Engineering & Automa"), so match by prefix and other names.

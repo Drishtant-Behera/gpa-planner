@@ -14,7 +14,7 @@ Grade,Course,Other names,Level,Credits,Subject,Dual credit,Confidence,Notes
 9,Spanish I CP,Spanish 1 CP,CP,5,World language,TRUE,Confirmed,Dual credit adds no extra bonus
 9,Phys Ed 9,Physical Education 9; PE 9,PE,3.75,PE,FALSE,Confirmed,Counts in GPA with no bonus
 9,Health 9,,Health,1.25,Health,FALSE,Confirmed,Counts in GPA with no bonus
-9,Career major (Block 4),,Career major,10,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors (see career-majors.csv)
+9,Career major (Block 4),,Career major,10,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors
 10,English 10 Honors,English 10 H,Honors,5,English,FALSE,Confirmed,
 10,English 10 CP,,CP,5,English,FALSE,Confirmed,
 10,English 10,,Standard,5,English,FALSE,Inferred,No level listed; assumed no bonus
@@ -27,7 +27,7 @@ Grade,Course,Other names,Level,Credits,Subject,Dual credit,Confidence,Notes
 10,Spanish II CP,Spanish 2 CP,CP,5,World language,TRUE,Confirmed,Dual credit adds no extra bonus
 10,Physical Education 10,Phys Ed 10; PE 10,PE,3.75,PE,FALSE,Confirmed,Counts in GPA with no bonus
 10,Health 10 / Drivers Ed,Health 10; Driver Education; Drivers Ed,Health,1.25,Health,FALSE,Confirmed,Counts in GPA with no bonus
-10,Career major (Blocks 1 & 2A),,Career major,15,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors (see career-majors.csv)
+10,Career major (Blocks 1 & 2A),,Career major,15,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors
 11,English 11 AP,,AP,5,English,FALSE,Confirmed,
 11,English 11 Honors,English 11 H,Honors,5,English,TRUE,Confirmed,Dual credit adds no extra bonus
 11,English 11 CP,,CP,5,English,FALSE,Confirmed,
@@ -43,7 +43,7 @@ Grade,Course,Other names,Level,Credits,Subject,Dual credit,Confidence,Notes
 11,US History I,US History 1,Standard,5,Social studies,FALSE,Inferred,No level listed; assumed no bonus
 11,Physical Education 11,Phys Ed 11; PE 11,PE,3.75,PE,FALSE,Inferred,Credits assumed the same as 9th and 10th
 11,Health 11,,Health,1.25,Health,FALSE,Inferred,Credits assumed the same as 9th and 10th
-11,Career major (Blocks 1 & 2A),,Career major,15,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors (see career-majors.csv)
+11,Career major (Blocks 1 & 2A),,Career major,15,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors
 12,English 12 AP,,AP,5,English,TRUE,Published,Senior course; full-year credits assumed
 12,English 12 Honors,English 12 H,Honors,5,English,FALSE,Published,Senior course; full-year credits assumed
 12,English 12 CP,,CP,5,English,FALSE,Published,Senior course; full-year credits assumed

@@ -1,34 +1,160 @@
+/* School colors live here. Everything else on the page is built from these. */
 :root {
-  color-scheme: light dark;
+  --school: #f58220;
+  --school-deep: #a84a00;
+  --ink: #17191c;
+  --soft: #555e6a;
+  --desk: #e6ebf2;
+  --line: #d3dae4;
+  --sheet: #fff;
+  color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--desk);
+  scroll-padding: 12rem 0 1rem;
 }
-body {
-  margin: 0;
+*,
+*::before,
+*::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #1c6dd0; outline-offset: 2px; }
+.link { background: none; border: 0; padding: 0.5rem 0.25rem; color: var(--school-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* First screen */
+.setup-head { background: var(--school); padding: 2.5rem 1.25rem 5.5rem; }
+.setup-head > * { max-width: 34rem; margin-inline: auto; }
+.setup-head h1 { font-size: clamp(2.1rem, 9vw, 3.4rem); line-height: 1.02; font-weight: 850; letter-spacing: -0.035em; text-wrap: balance; }
+.setup-head p { margin-top: 1rem; font-size: 1.1rem; }
+.setup-form { display: grid; gap: 1.5rem; width: min(34rem, 100% - 1.5rem); margin: -3.5rem auto 0; padding: 1.5rem 1.25rem; background: var(--sheet); border-radius: 14px; }
+.setup-form legend, .field > span { display: block; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; padding: 0; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.grades label { position: relative; cursor: pointer; }
+.grades input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.grades span { display: grid; place-items: center; height: 3.75rem; border: 2px solid var(--line); border-radius: 8px; font-size: 1.25rem; font-weight: 750; }
+.grades input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.grades input:focus-visible + span { outline: 3px solid #1c6dd0; outline-offset: 2px; }
+.field select { width: 100%; height: 3.25rem; padding: 0 0.75rem; border: 2px solid var(--line); border-radius: 8px; background: #fff; text-overflow: ellipsis; }
+.primary { height: 3.5rem; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 1.1rem; font-weight: 700; }
+.quiet { color: var(--soft); font-size: 0.9rem; text-align: center; }
+
+/* Planner */
+.planner { max-width: 70rem; margin: 0 auto; }
+.top { padding: 0.9rem 1rem 0.6rem; }
+.top h1 { font-size: 1.25rem; font-weight: 850; letter-spacing: -0.02em; }
+.top p { color: var(--soft); font-size: 0.95rem; }
+
+.score { background: var(--school); }
+.score h2 { font-size: 0.9rem; font-weight: 700; }
+.score-main { display: flex; align-items: flex-end; gap: 1.25rem; padding: 0.7rem 1rem 0.4rem; }
+.score-big { flex: 1.75; }
+.score-small { flex: 1; }
+.score-empty { font-weight: 800; font-size: 1.15rem; min-height: 2.5rem; display: flex; align-items: center; }
+.jersey { display: block; width: 100%; margin-top: 0.3rem; }
+.jersey path { fill: none; stroke-linejoin: miter; }
+.jersey-edge path { stroke: #fff; stroke-width: 29; stroke-linecap: square; }
+.jersey-fill path { stroke: var(--ink); stroke-width: 17; }
+.score-notice { padding: 0.15rem 1rem 0.6rem; font-size: clamp(0.72rem, 3.45vw, 0.85rem); font-weight: 600; }
+.score-more { background: #fff; padding: 0.75rem 1rem; font-size: 0.95rem; }
+.score-more p { color: var(--soft); margin-top: 0.4rem; }
+.score-warn { margin-top: 0.75rem; }
+.score-warn ul { padding-left: 1.2rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.35rem 0.5rem 0.35rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+thead th { color: var(--soft); font-size: 0.85rem; }
+tbody th { font-weight: 700; }
+
+.folder { padding: 1rem 0.5rem 0; }
+.tabs { display: flex; gap: 0.25rem; padding-left: 0.75rem; }
+.tabs button { min-width: 4.25rem; height: 2.75rem; border: 0; border-radius: 10px 10px 0 0; background: #c9d2de; font-weight: 700; }
+.tabs button[aria-current] { background: var(--sheet); box-shadow: inset 0 4px var(--school); }
+.sheet { background: var(--sheet); border-radius: 12px; padding: 0.9rem 0.75rem; }
+.slots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.slots button { height: 2.75rem; border: 0; background: none; font-weight: 700; }
+.slots button + button { border-left: 1px solid var(--line); }
+.slots button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.slots button:focus-visible { outline-offset: -4px; }
+.hint { padding: 0.7rem 0.25rem; color: var(--soft); font-size: 0.95rem; }
+.courses { list-style: none; }
+.course { border-top: 1px solid var(--line); padding: 0.35rem 0.25rem; }
+.course-line { display: flex; align-items: center; gap: 0.75rem; }
+.course-name, .option { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; min-height: 3.5rem; padding: 0.25rem 0; border: 0; background: none; text-align: left; }
+.course-name span, .option span { min-width: 0; flex: 1; }
+.course-name strong, .option strong { display: block; line-height: 1.25; font-weight: 650; }
+.course-name small, .option small { color: var(--soft); font-size: 0.875rem; }
+.notebook { width: 1.75rem; flex: none; }
+.grade { flex: none; width: 4.25rem; height: 3rem; border: 2px dashed #8a94a3; border-radius: 8px; background: none; color: var(--soft); font-weight: 600; }
+.grade.has-letter { border: 2px solid var(--ink); color: var(--ink); font-size: 1.35rem; font-weight: 850; }
+.is-open .grade { border-style: solid; border-color: var(--school); background: #fff1e4; color: var(--ink); }
+.letters { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; padding: 0.4rem 0 0.6rem; }
+.letters button { height: 2.9rem; border: 0; border-radius: 6px; background: var(--desk); font-weight: 750; }
+.letters button[aria-pressed='true'] { background: var(--school); }
+.letters .clear { background: none; font-weight: 600; text-decoration: underline; }
+.flag { margin: 0 0 0.5rem 2.5rem; font-size: 0.875rem; color: var(--soft); }
+.flag strong { color: var(--school-deep); }
+.credits { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.4rem 2.5rem; font-size: 0.9rem; }
+.credits input { width: 4rem; height: 2.5rem; padding: 0 0.5rem; border: 2px solid var(--line); border-radius: 6px; font-size: 1rem; }
+.credits input[aria-invalid='true'] { border-color: #c92a2a; }
+.credits span { color: var(--soft); }
+.add { width: 100%; min-height: 3rem; margin-top: 0.5rem; border: 2px solid var(--line); border-radius: 8px; background: none; font-weight: 700; }
+
+/* Course picker: a sheet from the bottom on phones, a centered box on bigger screens */
+.picker { width: 100%; max-width: 36rem; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; color: inherit; }
+.picker::backdrop { background: rgb(23 25 28 / 0.55); }
+.picker-body { display: flex; flex-direction: column; max-height: 88dvh; padding: 1rem 1rem 0.75rem; }
+.picker header, .picker footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.picker h2 { font-size: 1.2rem; line-height: 1.2; }
+.picker input { flex: none; height: 3rem; margin: 0.6rem 0 0.25rem; padding: 0 0.75rem; border: 2px solid var(--line); border-radius: 8px; font-size: 1rem; }
+.picker-list { overflow-y: auto; flex: 1; padding: 0 4px; }
+.picker h3 { padding: 0.8rem 0 0.2rem; font-size: 0.95rem; color: var(--soft); }
+.option { width: 100%; border-top: 1px solid var(--line); }
+.option[aria-pressed='true'] { background: #fff1e4; }
+.option b { flex: none; padding-right: 0.5rem; font-variant-numeric: tabular-nums; }
+.picker footer { padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--soft); }
+.picker footer .link { flex: none; }
+
+.foot { max-width: 70rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--soft); font-size: 0.9rem; }
+.setup + .foot { max-width: 36rem; }
+.foot > p { margin-top: 1rem; max-width: 60ch; }
+.rules { background: #fff; border-radius: 12px; color: var(--ink); padding: 0 1rem; }
+.rules summary { padding: 0.9rem 0; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.rules > :last-child { padding-bottom: 1rem; }
+.rules h3 { margin: 1.2rem 0 0.4rem; font-size: 1rem; }
+.rules ul { padding-left: 1.2rem; }
+.rules p, .rules li { max-width: 75ch; }
+.rules li { margin-bottom: 0.35rem; }
+.rules-tables { display: grid; gap: 1.5rem; margin: 1rem 0; align-items: start; }
+
+@media (max-width: 859px) {
+  /* Only the GPA itself sticks; the year table scrolls away. display: contents lets it stick to the page. */
+  .score { display: contents; }
+  .score-top { position: sticky; top: 0; z-index: 2; background: var(--school); }
 }
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
+@media (min-width: 600px) {
+  .rules-tables { grid-template-columns: 1fr 1fr; }
+  .letters { grid-template-columns: repeat(12, 1fr); }
+  .picker { margin: auto; border-radius: 16px; }
 }
-h1 {
-  margin-bottom: 0.25rem;
+@media (min-width: 860px) {
+  :root { scroll-padding: 1rem; }
+  .planner { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: 1.5rem; padding: 1rem 1rem 0; align-items: start; }
+  .top { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; padding: 0.25rem 0.25rem 0.5rem; }
+  .top h1 { font-size: 1.6rem; }
+  .folder { grid-column: 1; grid-row: 2; padding: 0; }
+  .sheet { padding: 1.1rem 1.25rem; }
+  .score { grid-column: 2; grid-row: 2; position: sticky; top: 1rem; margin-top: 2.75rem; border-radius: 12px; overflow: hidden; }
+  .score-main { flex-direction: column; align-items: stretch; padding: 1.1rem 1.25rem 0.75rem; }
+  .score-small { width: 60%; }
+  .score-notice, .score-more { padding-inline: 1.25rem; }
 }
-.notice {
-  padding: 0.75rem 1rem;
-  border-left: 4px solid #c58a00;
-  background: color-mix(in srgb, #c58a00 12%, transparent);
-}
-.muted {
-  opacity: 0.75;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-th,
-td {
-  text-align: left;
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+/* Only for a mouse or trackpad: on touch screens, hover styles stick after a tap. */
+@media (hover: hover) {
+  .primary:hover { background: #33383f; }
+  .course-name:hover strong, .option:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .letters button:not([aria-pressed='true']):hover { background: #cfd8e4; }
+  .add:hover { border-color: var(--ink); }
 }
