@@ -30,12 +30,12 @@ An unofficial GPA calculator and academic planner for East Brunswick Magnet Scho
 ## EBMS GPA rules (verified against a real transcript to the decimal)
 
 - Letter grades, not percentages. Points: A+ 4.3, A 4.0, A- 3.7, B+ 3.3 (verified). B 3.0, B- 2.7, C+ 2.3, C 2.0, C- 1.7, D 1.0, F 0 (NOT verified; marked so in config).
-- Bonuses added to points: AP +1.0, Honors +0.5, CP +0.25, career major +0.25 (as CP), PE and Health +0 (they still count). Dual credit adds nothing beyond the level. Standard (no level): +0, unverified. Failing grade gets no bonus: an assumption, unverified.
+- Bonuses added to points: AP +1.0, Honors +0.5, CP +0.25, career major +0.25 (as CP), PE and Health +0 (they still count). Dual credit adds nothing beyond the level. General (no level listed; `Standard` in the data): +0, from the School Profile listing no bonus for it. Failing grade gets no bonus: an assumption, unverified.
 - GPA = Σ(credits × (points + bonus)) / Σ(credits attempted). Unweighted: same points, no bonus (A+ = 4.3 there too).
-- Credits: core 5, PE 3.75, Health 1.25, career major 10 (9th) and 15 (10th-11th); 12th unknown (20 is a guess).
+- Credits: core 5, PE 3.75, Health 1.25, career major 10 (9th) and 15 (10th-11th), 20 (12th, worked out: a block is 10, half a block 5, and every year totals 40).
 - Current-year marking-period grades count in cumulative GPA right away, each MP at its share of the course: 1/4 for full-year courses, 1/3 for PE (runs 3 MPs), all of it for Health (runs 1). Verified. Set in the `Marking periods` column of courses.csv.
 - Round to 4 decimals, half-up: 3.80625 -> 3.8063.
-- Percent -> letter (2025-26 School Profile): A+ 98-100, A 92-97, A- 90-91, B+ 86-89, B 82-85, B- 80-81, C+ 76-79, C 72-75, C- 70-71, D 65-69, F below 65, minimum grade 50. A 2023 syllabus puts B+ at 87 and C+ at 77, so cutoffs are configurable. Genesis confirms B+ at 86 and that percents are rounded half-up first; C+ at 76 is unverified.
+- Percent -> letter (2025-26 School Profile): A+ 98-100, A 92-97, A- 90-91, B+ 86-89, B 82-85, B- 80-81, C+ 76-79, C 72-75, C- 70-71, D 65-69, F below 65, minimum grade 50. A 2023 syllabus puts B+ at 87 and C+ at 77, so cutoffs are configurable. Genesis confirms B+ at 86 and that percents are rounded half-up first; C+ at 76 is confirmed by three district profiles.
 
 A rules change that breaks the tests must not ship: CI deploys only after all tests pass.
 

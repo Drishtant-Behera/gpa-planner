@@ -157,7 +157,6 @@ describe('EBMS rules', () => {
     expect(unverifiedRulesUsed(ebms, [{ credits: 5, level: 'Honors', letter: 'A' }])).toEqual([]);
     expect(unverifiedRulesUsed(ebms, [{ credits: 5, level: 'Standard', letter: 'B' }])).toEqual([
       'Points for B are not verified yet.',
-      'The Standard (no level listed) bonus (+0) is not verified yet.',
     ]);
   });
 });

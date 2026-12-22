@@ -92,7 +92,8 @@ export function plannedCourse(school: SchoolConfig, plan: Plan, entry: Entry): P
     confidence,
     creditsEditable: confidence === 'Ask counselor',
   };
-  if (course.note) planned.note = course.note;
+  const note = major && needsChecking(major) ? major.note : course.note;
+  if (note) planned.note = note;
   return planned;
 }
 

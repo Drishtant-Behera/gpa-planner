@@ -23,7 +23,7 @@ describe('a new plan', () => {
     expect(courses.map((c) => c.name)).toEqual([
       'English 9 CP', 'Algebra I CP', 'Biology with Lab CP', 'World History CP', 'Spanish I CP', 'Phys Ed 9', 'Health 9', 'Culinary Arts',
     ]);
-    expect(courses.at(-1)).toMatchObject({ credits: 10, confidence: 'Inferred' });
+    expect(courses.at(-1)).toMatchObject({ credits: 10, confidence: 'Published' });
     expect(summarize(ebms, p).cumulative.weighted.text).toBeNull();
   });
 
@@ -34,10 +34,11 @@ describe('a new plan', () => {
     expect(names(11).slice(0, 4)).toEqual(['English 11 Honors', 'Statistics Honors', 'Physics with Lab CP', 'US History I Honors']);
   });
 
-  it("keeps the 12th-grade major's credits marked as a guess, even for a confirmed major", () => {
-    const p = createPlan(ebms, 12, 'manufacturing-engineering-and-automation', 'CP');
-    const major = p.years[12][at(p, 12, 'Career major')]!;
-    expect(plannedCourse(ebms, p, major)).toMatchObject({ credits: 20, confidence: 'Ask counselor', creditsEditable: true });
+  it('shows the less certain of the course and the major, with its reason', () => {
+    const p = createPlan(ebms, 12, 'artificial-intelligence-and-robotics', 'CP');
+    const major = plannedCourse(ebms, p, p.years[12][at(p, 12, 'Career major')]!);
+    expect(major).toMatchObject({ credits: 20, confidence: 'Inferred' });
+    expect(major.note).toMatch(/not in the 2025-26 profile/);
   });
 });
 
@@ -70,11 +71,11 @@ describe('GPA of a plan', () => {
   });
 
   it('does not count a course until its credits are known', () => {
-    let p = addCourse(ebms, createPlan(ebms, 12, 'dance', 'CP'), 12, '12-visual-arts-cp');
+    let p = addCourse(ebms, createPlan(ebms, 12, 'dance', 'CP'), 12, '12-ap-music-theory');
     const i = p.years[12].length - 1;
     p = setGrade(p, 12, i, 'final', 'A');
     expect(summarize(ebms, p).cumulative.attempted).toBe(0);
-    expect(summarize(ebms, setCredits(p, 12, i, 5)).cumulative.weighted.text).toBe('4.2500');
+    expect(summarize(ebms, setCredits(p, 12, i, 5)).cumulative.weighted.text).toBe('5.0000');
   });
 });
 

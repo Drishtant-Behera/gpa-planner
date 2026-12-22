@@ -3,6 +3,8 @@ import { parseCsv, parseCsvRecords } from '../../src/schools/csv';
 import { parseCourses } from '../../src/schools/catalog';
 import { SCHOOLS, getSchool } from '../../src/schools';
 import { ebms } from '../../src/schools/ebms/config';
+import { GRADE_LEVELS } from '../../src/schools/types';
+import { createPlan, plannedCourse } from '../../src/plan/plan';
 import { validateSchool } from '../../src/schools/validate';
 
 describe('CSV reader', () => {
@@ -63,7 +65,7 @@ describe('EBMS catalog', () => {
     expect(credits('Phys Ed 9')).toBe(3.75);
     expect(credits('Health 9')).toBe(1.25);
     expect(credits('Career major (Block 4)')).toBe(10);
-    expect(credits('Visual Arts CP')).toBeNull();
+    expect(credits('AP Music Theory')).toBeNull();
   });
 
   it('knows old names for career majors', () => {
@@ -72,9 +74,12 @@ describe('EBMS catalog', () => {
     expect(major?.credits).toEqual({ 9: 10, 10: 15, 11: 15, 12: 20 });
   });
 
-  it('marks every course without a level as unverified', () => {
-    for (const c of ebms.courses.filter((c) => c.level === 'Standard')) {
-      expect(c.confidence, c.name).toBe('Inferred');
+  it('adds up to 40 credits every year, which is how the 12th-grade credits were worked out', () => {
+    for (const grade of GRADE_LEVELS) {
+      const plan = createPlan(ebms, grade, 'culinary-arts', 'CP');
+      const total = plan.years[grade].reduce((sum, e) => sum + (plannedCourse(ebms, plan, e).credits ?? 0), 0);
+      // Seniors also pick one full-year elective (5 credits), or two half-year ones.
+      expect(total + (grade === 12 ? 5 : 0), `grade ${grade}`).toBe(40);
     }
   });
 

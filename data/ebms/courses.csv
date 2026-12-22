@@ -1,29 +1,29 @@
 Grade,Course,Other names,Level,Credits,Marking periods,Subject,Dual credit,Confidence,Notes
 9,English 9 Honors,English 9 H,Honors,5,,English,FALSE,Confirmed,
 9,English 9 CP,,CP,5,,English,FALSE,Confirmed,
-9,English 9,,Standard,5,,English,FALSE,Inferred,No level listed; assumed no bonus
+9,English 9,,Standard,5,,English,FALSE,Published,General level: the School Profile lists no bonus for it
 9,Geometry Honors,Geometry H,Honors,5,,Math,FALSE,Confirmed,
 9,Algebra I CP,Algebra 1 CP,CP,5,,Math,FALSE,Confirmed,
-9,Algebra I,Algebra 1,Standard,5,,Math,FALSE,Inferred,No level listed; assumed no bonus
+9,Algebra I,Algebra 1,Standard,5,,Math,FALSE,Published,General level: the School Profile lists no bonus for it
 9,Biology with Lab Honors,Biology Honors; Biology H,Honors,5,,Science,FALSE,Confirmed,
 9,Biology with Lab CP,Biology CP,CP,5,,Science,FALSE,Confirmed,
-9,Biology,,Standard,5,,Science,FALSE,Inferred,No level listed; assumed no bonus
+9,Biology,,Standard,5,,Science,FALSE,Published,General level: the School Profile lists no bonus for it
 9,World History Honors,World History H; World History and Cultures Honors,Honors,5,,Social studies,FALSE,Confirmed,
 9,World History CP,World History and Cultures CP,CP,5,,Social studies,FALSE,Confirmed,
-9,World History,World History and Cultures,Standard,5,,Social studies,FALSE,Inferred,No level listed; assumed no bonus
+9,World History,World History and Cultures,Standard,5,,Social studies,FALSE,Published,General level: the School Profile lists no bonus for it
 9,Spanish I CP,Spanish 1 CP,CP,5,,World language,TRUE,Confirmed,Dual credit adds no extra bonus
 9,Phys Ed 9,Physical Education 9; PE 9,PE,3.75,3,PE,FALSE,Confirmed,Counts in GPA with no bonus
 9,Health 9,Health Education 9,Health,1.25,1,Health,FALSE,Confirmed,Counts in GPA with no bonus
 9,Career major (Block 4),,Career major,10,,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors
 10,English 10 Honors,English 10 H,Honors,5,,English,FALSE,Confirmed,
 10,English 10 CP,,CP,5,,English,FALSE,Confirmed,
-10,English 10,,Standard,5,,English,FALSE,Inferred,No level listed; assumed no bonus
+10,English 10,,Standard,5,,English,FALSE,Published,General level: the School Profile lists no bonus for it
 10,Algebra II Honors,Algebra 2 Honors; Algebra II H,Honors,5,,Math,FALSE,Confirmed,
 10,Geometry CP,,CP,5,,Math,FALSE,Confirmed,
-10,Geometry,,Standard,5,,Math,FALSE,Inferred,No level listed; assumed no bonus
+10,Geometry,,Standard,5,,Math,FALSE,Published,General level: the School Profile lists no bonus for it
 10,Chemistry with Lab Honors,Chemistry Honors; Chemistry H,Honors,5,,Science,TRUE,Confirmed,Dual credit adds no extra bonus
 10,Chemistry with Lab CP,Chemistry CP,CP,5,,Science,FALSE,Confirmed,
-10,Environmental Science,,Standard,5,,Science,FALSE,Inferred,No level listed; assumed no bonus
+10,Environmental Science,,Standard,5,,Science,FALSE,Published,General level: the School Profile lists no bonus for it
 10,Spanish II CP,Spanish 2 CP,CP,5,,World language,TRUE,Confirmed,Dual credit adds no extra bonus
 10,Physical Education 10,Phys Ed 10; PE 10,PE,3.75,3,PE,FALSE,Confirmed,Counts in GPA with no bonus
 10,Health 10 / Drivers Ed,Health 10; Driver Education; Drivers Ed; Health 10 Drivers Education; Health Education 10,Health,1.25,1,Health,FALSE,Confirmed,Counts in GPA with no bonus
@@ -31,36 +31,36 @@ Grade,Course,Other names,Level,Credits,Marking periods,Subject,Dual credit,Confi
 11,English 11 AP,,AP,5,,English,FALSE,Confirmed,
 11,English 11 Honors,English 11 H,Honors,5,,English,TRUE,Confirmed,Dual credit adds no extra bonus
 11,English 11 CP,,CP,5,,English,FALSE,Confirmed,
-11,English 11,,Standard,5,,English,FALSE,Inferred,No level listed; assumed no bonus
+11,English 11,,Standard,5,,English,FALSE,Published,General level: the School Profile lists no bonus for it
 11,AP Pre-Calculus,AP Precalculus; Pre-Calculus AP,AP,5,,Math,TRUE,Confirmed,Dual credit adds no extra bonus
 11,Algebra II CP,Algebra 2 CP,CP,5,,Math,FALSE,Confirmed,
 11,Statistics Honors,Statistics H,Honors,5,,Math,FALSE,Published,The profile marks it with an asterisk; meaning unclear
 11,Physics with Lab CP,Physics CP,CP,5,,Science,FALSE,Confirmed,
 11,Environmental Science CP,,CP,5,,Science,FALSE,Confirmed,
-11,Integrated Science,,Standard,5,,Science,FALSE,Inferred,No level listed; assumed no bonus
+11,Integrated Science,,Standard,5,,Science,FALSE,Published,General level: the School Profile lists no bonus for it
 11,US History I Honors,US History 1 Honors; US History I H,Honors,5,,Social studies,FALSE,Confirmed,
 11,US History I CP,US History 1 CP,CP,5,,Social studies,FALSE,Confirmed,
-11,US History I,US History 1,Standard,5,,Social studies,FALSE,Inferred,No level listed; assumed no bonus
-11,Physical Education 11,Phys Ed 11; PE 11,PE,3.75,3,PE,FALSE,Inferred,Credits assumed the same as 9th and 10th
-11,Health 11,Health Education 11,Health,1.25,1,Health,FALSE,Inferred,Credits assumed the same as 9th and 10th
+11,US History I,US History 1,Standard,5,,Social studies,FALSE,Published,General level: the School Profile lists no bonus for it
+11,Physical Education 11,Phys Ed 11; PE 11,PE,3.75,3,PE,FALSE,Published,"Same credits as 9th and 10th, which makes each year add up to 40"
+11,Health 11,Health Education 11,Health,1.25,1,Health,FALSE,Published,"Same credits as 9th and 10th, which makes each year add up to 40"
 11,Career major (Blocks 1 & 2A),,Career major,15,,Career major,FALSE,Confirmed,Checked for Manufacturing Engineering and Automation; assumed the same for other majors
 12,English 12 AP,,AP,5,,English,TRUE,Published,Senior course; full-year credits assumed
 12,English 12 Honors,English 12 H,Honors,5,,English,FALSE,Published,Senior course; full-year credits assumed
 12,English 12 CP,,CP,5,,English,FALSE,Published,Senior course; full-year credits assumed
-12,English 12,,Standard,5,,English,FALSE,Inferred,No level listed; assumed no bonus
+12,English 12,,Standard,5,,English,FALSE,Published,General level: the School Profile lists no bonus for it
 12,US History II AP,,AP,5,,Social studies,FALSE,Published,Senior course; full-year credits assumed
 12,US History II Honors,US History 2 Honors; US History II H,Honors,5,,Social studies,FALSE,Published,Senior course; full-year credits assumed
 12,US History II CP,US History 2 CP,CP,5,,Social studies,FALSE,Published,Senior course; full-year credits assumed
-12,US History II,US History 2,Standard,5,,Social studies,FALSE,Inferred,No level listed; assumed no bonus
-12,Physical Education 12,Phys Ed 12; PE 12,PE,3.75,3,PE,FALSE,Inferred,Credits assumed the same as 9th and 10th
-12,Health 12,Health Education 12,Health,1.25,1,Health,FALSE,Inferred,Credits assumed the same as 9th and 10th
-12,Career major (Blocks 3 & 4),,Career major,20,,Career major,FALSE,Ask counselor,Two blocks; 20 credits is a guess
-12,Forensic Science CP (half year),Forensic Science CP; Forensic Science,CP,2.5,2,Science,FALSE,Inferred,Half-year senior elective; credits guessed
-12,Morality of Science CP (half year),Morality of Science CP; Morality of Science,CP,2.5,2,Elective,FALSE,Inferred,Half-year senior elective paired with Forensic Science; credits guessed
+12,US History II,US History 2,Standard,5,,Social studies,FALSE,Published,General level: the School Profile lists no bonus for it
+12,Physical Education 12,Phys Ed 12; PE 12,PE,3.75,3,PE,FALSE,Published,"Same credits as 9th and 10th, which makes each year add up to 40"
+12,Health 12,Health Education 12,Health,1.25,1,Health,FALSE,Published,"Same credits as 9th and 10th, which makes each year add up to 40"
+12,Career major (Blocks 3 & 4),,Career major,20,,Career major,FALSE,Published,"Block 4 is worth 10 credits and Blocks 1 & 2A are worth 15, so two full blocks are 20. That makes senior year add up to 40, like every other year"
+12,Forensic Science CP (half year),Forensic Science CP; Forensic Science,CP,2.5,2,Science,FALSE,Published,Half of a 5-credit full-year course
+12,Morality of Science CP (half year),Morality of Science CP; Morality of Science,CP,2.5,2,Elective,FALSE,Published,Half of a 5-credit full-year course
 12,Pre-Calculus Honors,Pre-Calculus H; Precalculus Honors,Honors,5,,Math,TRUE,Published,Senior elective; full-year credits assumed
 12,AP Calculus AB,Calculus AP; Calculus,AP,5,,Math,TRUE,Published,"Senior elective; the profile calls it ""Calculus AP"""
 12,AP Environmental Science,Environmental Science AP,AP,5,,Science,FALSE,Published,Senior elective; full-year credits assumed
 12,Spanish III CP,Spanish 3 CP,CP,5,,World language,FALSE,Published,Senior elective; full-year credits assumed
-12,Visual Arts CP,Visual Arts,CP,,,Arts,FALSE,Ask counselor,Senior elective; credits unknown
-12,AP Music Theory,Music Theory AP,AP,,,Arts,FALSE,Ask counselor,School of the Arts only; credits unknown
-12,AP Art & Design,AP Art and Design; Art & Design AP,AP,,,Arts,FALSE,Ask counselor,School of the Arts only; credits unknown
+12,Visual Arts CP,Visual Arts,CP,5,,Arts,FALSE,Published,Full-year senior elective
+12,AP Music Theory,Music Theory AP,AP,,,Arts,FALSE,Ask counselor,School of the Arts only. We couldn't find how many credits it is worth
+12,AP Art & Design,AP Art and Design; Art & Design AP,AP,,,Arts,FALSE,Ask counselor,School of the Arts only. We couldn't find how many credits it is worth

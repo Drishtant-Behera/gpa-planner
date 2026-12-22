@@ -38,15 +38,15 @@ export function Rules({ school }: { school: SchoolConfig }) {
           </tbody>
         </table>
       </div>
-      <p>* Not confirmed yet.</p>
-      <h3>Still to confirm with the school</h3>
-      <ul>{school.openQuestions.map((q) => <li key={q}>{q}</li>)}</ul>
       <h3>Where these rules come from</h3>
       <ul>
         {school.sources.map((s) => (
           <li key={s.label}>{s.url ? <a href={s.url} rel="noreferrer">{s.label}</a> : s.label}: {s.used}</li>
         ))}
       </ul>
+      <h3>What we assume (*)</h3>
+      <ul>{school.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
+      <p>{school.notIncluded}</p>
     </details>
   );
 }
