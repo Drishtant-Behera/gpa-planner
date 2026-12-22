@@ -10,7 +10,7 @@ Everything runs in your browser. There is no server, no account and no analytics
 
 ## Status
 
-Milestone 2 of 6: pick your grade and career major, get your courses filled in, add letter grades, and see your weighted and unweighted GPA. What-if comes next.
+Milestone 2 of 6, plus importing grades from Genesis (transcript PDF or pasted gradebook): pick your grade and career major, get your courses filled in, add letter grades, and see your weighted and unweighted GPA. What-if comes next.
 
 ## How the GPA is calculated (EBMS)
 
@@ -33,6 +33,7 @@ npm run build      # build the static site into dist/
 |---|---|
 | `src/engine/` | The GPA maths: pure functions with exact fractions, the same for every school |
 | `src/schools/` | One config per school, plus the shared CSV loader and validator |
+| `src/import/` | Reads a Genesis transcript or gradebook, in the browser |
 | `src/plan/` | A student's courses and grades, and saving them in the browser |
 | `src/ui/` | The screens (Preact) |
 | `data/<school>/` | Each school's course catalog as CSV |

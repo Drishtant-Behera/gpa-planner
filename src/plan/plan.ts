@@ -34,6 +34,8 @@ export interface PlannedCourse {
   subject: string;
   level: string;
   credits: number | null;
+  /** Marking periods the course runs for. */
+  markingPeriods: number;
   dualCredit: boolean;
   confidence: Confidence;
   note?: string;
@@ -45,17 +47,18 @@ export function newEntry(school: SchoolConfig, courseId: string): Entry {
   return { courseId, final: null, periods: Array<null>(school.markingPeriods).fill(null) };
 }
 
-function startingYear(school: SchoolConfig, grade: GradeLevel): Entry[] {
+function startingYear(school: SchoolConfig, grade: GradeLevel, level: string): Entry[] {
   return school.starting.subjects[grade].map((subject) => {
     const options = school.courses.filter((c) => c.grade === grade && c.subject === subject);
-    const pick = options.find((c) => c.level === school.starting.level) ?? options[0];
+    const pick = [level, ...school.starting.levels].map((id) => options.find((c) => c.level === id)).find((c) => c) ?? options[0];
     if (!pick) throw new Error(`${school.shortName}: no ${subject} course in grade ${grade}`);
     return newEntry(school, pick.id);
   });
 }
 
-export function createPlan(school: SchoolConfig, grade: GradeLevel, majorId: string): Plan {
-  const years = { 9: startingYear(school, 9), 10: startingYear(school, 10), 11: startingYear(school, 11), 12: startingYear(school, 12) };
+export function createPlan(school: SchoolConfig, grade: GradeLevel, majorId: string, level: string): Plan {
+  const year = (g: GradeLevel) => startingYear(school, g, level);
+  const years = { 9: year(9), 10: year(10), 11: year(11), 12: year(12) };
   return { version: 1, schoolId: school.id, grade, majorId, years };
 }
 
@@ -84,6 +87,7 @@ export function plannedCourse(school: SchoolConfig, plan: Plan, entry: Entry): P
     subject: course.subject,
     level: course.level,
     credits: entry.credits ?? (major ? major.credits[course.grade] : course.credits),
+    markingPeriods: course.markingPeriods ?? school.markingPeriods,
     dualCredit: course.dualCredit,
     confidence,
     creditsEditable: confidence === 'Ask counselor',
@@ -104,10 +108,13 @@ export function activeYears(plan: Plan): GradeLevel[] {
 
 /** A final grade counts for the whole course. Without one, each marking period counts for its share. */
 export function attemptsOf(school: SchoolConfig, plan: Plan, entry: Entry): Attempt[] {
-  const { credits, level } = plannedCourse(school, plan, entry);
+  const { credits, level, markingPeriods } = plannedCourse(school, plan, entry);
   if (credits === null) return [];
   if (entry.final !== null) return [{ credits, level, letter: entry.final }];
-  return entry.periods.filter((l) => l !== null).map((letter) => ({ credits, level, letter, periods: 1 }));
+  const letters = entry.periods.filter((l) => l !== null);
+  // Never count more than the whole course, even if a grade is typed for every marking period of a shorter one.
+  const outOf = Math.max(markingPeriods, letters.length);
+  return letters.map((letter) => ({ credits, level, letter, periods: 1, outOf }));
 }
 
 export interface PlanSummary {

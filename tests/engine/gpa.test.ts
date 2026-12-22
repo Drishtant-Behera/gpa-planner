@@ -39,14 +39,13 @@ const ninth: Attempt[] = [
   attemptFor(course('Career major (Block 4)', 9), 'A'), //     10 x 4.25 = 42.5
 ];
 
-// 10th grade, first marking period only: each course counts for a quarter of its credits.
+// 10th grade, first marking period only: a quarter of each course's credits, but a third of PE's (it runs for 3 periods).
 const tenthMp1: Attempt[] = [
   attemptFor(course('English 10 Honors', 10), 'A', 1), //               1.25 x 4.50 = 5.625
   attemptFor(course('Geometry CP', 10), 'B+', 1), //                    1.25 x 3.55 = 4.4375
   attemptFor(course('Chemistry with Lab Honors', 10), 'B', 1), //       1.25 x 3.50 = 4.375
   attemptFor(course('Spanish II CP', 10), 'A+', 1), //                  1.25 x 4.55 = 5.6875
-  attemptFor(course('Physical Education 10', 10), 'A', 1), //         0.9375 x 4.00 = 3.75
-  attemptFor(course('Health 10 / Drivers Ed', 10), 'A+', 1), //       0.3125 x 4.30 = 1.34375
+  attemptFor(course('Physical Education 10', 10), 'A', 1), //           1.25 x 4.00 = 5
   attemptFor(course('Career major (Blocks 1 & 2A)', 10), 'A-', 1), //   3.75 x 3.95 = 14.8125
 ];
 
@@ -61,26 +60,24 @@ describe('GPA of a made-up student', () => {
     expect(r.unweighted.text).toBe('3.5875');
   });
 
-  it('10th grade marking period 1: a quarter of each course\'s credits', () => {
+  it('10th grade marking period 1: each course counts for its share', () => {
     const r = computeGpa(ebms, tenthMp1);
     expect(r.attempted).toBe(10);
-    expect(r.weighted.qualityPoints).toBe(40.03125);
-    expect(r.weighted.text).toBe('4.0031');
-    expect(r.unweighted.qualityPoints).toBe(37.21875);
-    expect(r.unweighted.text).toBe('3.7219');
+    expect(r.weighted.qualityPoints).toBe(39.9375);
+    expect(r.weighted.text).toBe('3.9938');
+    expect(r.unweighted.qualityPoints).toBe(37.125);
+    expect(r.unweighted.text).toBe('3.7125');
   });
 
   it('cumulative GPA counts the current marking period right away', () => {
     const r = gpaOf(ebms, addTotals(totalsOf(ebms, ninth), totalsOf(ebms, tenthMp1)));
     expect(r.attempted).toBe(50);
-    expect(r.weighted.qualityPoints).toBe(192.28125);
-    expect(r.weighted.text).toBe('3.8456');
-    expect(r.unweighted.qualityPoints).toBe(180.71875);
-    expect(r.unweighted.text).toBe('3.6144');
+    expect(r.weighted.text).toBe('3.8438'); // (152.25 + 39.9375) / 50 = 3.84375
+    expect(r.unweighted.text).toBe('3.6125'); // (143.5 + 37.125) / 50
   });
 
   it('adding totals someone already summed gives the same answer', () => {
-    const summed = totalsFromNumbers({ attempted: 10, weightedQP: 40.03125, unweightedQP: 37.21875 });
+    const summed = totalsFromNumbers({ attempted: 10, weightedQP: 39.9375, unweightedQP: 37.125 });
     const a = gpaOf(ebms, addTotals(totalsOf(ebms, ninth), summed));
     const b = gpaOf(ebms, addTotals(totalsOf(ebms, ninth), totalsOf(ebms, tenthMp1)));
     expect(a).toEqual(b);
@@ -137,6 +134,9 @@ describe('EBMS rules', () => {
     expect(half.attempted).toBe(2.5);
     expect(() => computeGpa(ebms, [{ credits: 5, level: 'CP', letter: 'A', periods: 5 }])).toThrow();
     expect(() => computeGpa(ebms, [{ credits: 5, level: 'CP', letter: 'A', periods: 0 }])).toThrow();
+    // Health runs for one marking period, so that one grade is the whole course.
+    expect(computeGpa(ebms, [attemptFor(course('Health 9', 9), 'A', 1)]).attempted).toBe(1.25);
+    expect(() => attemptFor(course('Health 9', 9), 'A', 2) && computeGpa(ebms, [attemptFor(course('Health 9', 9), 'A', 2)])).toThrow();
   });
 
   it('refuses unknown letters and levels, and courses with unknown credits', () => {
@@ -147,8 +147,8 @@ describe('EBMS rules', () => {
 
   it('turns percentages into letters on the 2025-26 profile scale', () => {
     const cases: [number, string][] = [
-      [100, 'A+'], [98, 'A+'], [97.99, 'A'], [92, 'A'], [90, 'A-'], [89.5, 'B+'], [86, 'B+'],
-      [85.9, 'B'], [82, 'B'], [80, 'B-'], [76, 'C+'], [72, 'C'], [70, 'C-'], [65, 'D'], [64.9, 'F'], [50, 'F'],
+      [100, 'A+'], [98, 'A+'], [97.5, 'A+'], [97.49, 'A'], [92, 'A'], [89.5, 'A-'], [89.49, 'B+'], [86, 'B+'], [109, 'A+'],
+      [85.49, 'B'], [82, 'B'], [80, 'B-'], [76, 'C+'], [72, 'C'], [70, 'C-'], [65, 'D'], [64.4, 'F'], [50, 'F'],
     ];
     for (const [percent, letter] of cases) expect(letterForPercent(ebms, percent), `${percent}%`).toBe(letter);
   });

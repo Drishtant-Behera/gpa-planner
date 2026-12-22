@@ -6,7 +6,7 @@
 import { parseCsvRecords } from './csv';
 import { CONFIDENCES, GRADE_LEVELS, type CareerMajor, type Confidence, type Course, type GradeLevel } from './types';
 
-const COURSE_COLUMNS = ['Grade', 'Course', 'Other names', 'Level', 'Credits', 'Subject', 'Dual credit', 'Confidence', 'Notes'];
+const COURSE_COLUMNS = ['Grade', 'Course', 'Other names', 'Level', 'Credits', 'Marking periods', 'Subject', 'Dual credit', 'Confidence', 'Notes'];
 const MAJOR_COLUMNS = ['Major', 'Other names', 'Credits 9', 'Credits 10', 'Credits 11', 'Credits 12', 'Confidence', 'Admission', 'Track', 'Notes'];
 
 /** "Biology with Lab Honors" -> "biology-with-lab-honors". */
@@ -34,6 +34,11 @@ function readCredits(value: string, file: string, row: number): number | null {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) fail(file, row, `credits "${value}" is not a positive number`);
   return n;
+}
+
+function readPeriods(value: string, file: string, row: number): number {
+  if (!/^[1-9]$/.test(value)) fail(file, row, `marking periods "${value}" is not a whole number from 1 to 9`);
+  return Number(value);
 }
 
 function readConfidence(value: string, file: string, row: number): Confidence {
@@ -76,6 +81,7 @@ export function parseCourses(csv: string, levelIds: readonly string[], file = 'c
       level,
       subject: r['Subject'] ?? '',
       credits: readCredits(r['Credits'] ?? '', file, row),
+      ...(r['Marking periods'] ? { markingPeriods: readPeriods(r['Marking periods'], file, row) } : {}),
       dualCredit: readBool(r['Dual credit'] ?? '', file, row),
       confidence: readConfidence(r['Confidence'] ?? '', file, row),
     };

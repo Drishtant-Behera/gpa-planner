@@ -28,12 +28,13 @@ describe('CSV reader', () => {
 });
 
 describe('catalog loader', () => {
-  const header = 'Grade,Course,Other names,Level,Credits,Subject,Dual credit,Confidence,Notes\n';
+  const header = 'Grade,Course,Other names,Level,Credits,Marking periods,Subject,Dual credit,Confidence,Notes\n';
   it('names the row with the problem', () => {
-    expect(() => parseCourses(header + '9,X,,IB,5,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/row 2: level "IB"/);
-    expect(() => parseCourses(header + '13,X,,CP,5,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/grade "13"/);
-    expect(() => parseCourses(header + '9,X,,CP,five,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/credits "five"/);
-    expect(() => parseCourses(header + '9,X,,CP,5,Math,FALSE,Sure,\n', ['CP'])).toThrow(/confidence "Sure"/);
+    expect(() => parseCourses(header + '9,X,,IB,5,,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/row 2: level "IB"/);
+    expect(() => parseCourses(header + '13,X,,CP,5,,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/grade "13"/);
+    expect(() => parseCourses(header + '9,X,,CP,five,,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/credits "five"/);
+    expect(() => parseCourses(header + '9,X,,CP,5,,Math,FALSE,Sure,\n', ['CP'])).toThrow(/confidence "Sure"/);
+    expect(() => parseCourses(header + '9,X,,CP,5,0,Math,FALSE,Confirmed,\n', ['CP'])).toThrow(/marking periods "0"/);
   });
 });
 

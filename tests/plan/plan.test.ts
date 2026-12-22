@@ -9,7 +9,7 @@ const at = (plan: Plan, grade: GradeLevel, subject: string) =>
   plan.years[grade].findIndex((e) => plannedCourse(ebms, plan, e).subject === subject);
 
 function sample(): Plan {
-  let p = createPlan(ebms, 10, 'culinary-arts');
+  let p = createPlan(ebms, 10, 'culinary-arts', 'CP');
   p = setGrade(p, 9, at(p, 9, 'English'), 'final', 'A');
   p = setGrade(p, 9, at(p, 9, 'Health'), 'final', 'A+');
   p = setGrade(p, 9, at(p, 9, 'Career major'), 'final', 'B+');
@@ -18,7 +18,7 @@ function sample(): Plan {
 
 describe('a new plan', () => {
   it('starts with College Prep courses and the major filled in', () => {
-    const p = createPlan(ebms, 9, 'culinary-arts');
+    const p = createPlan(ebms, 9, 'culinary-arts', 'CP');
     const courses = p.years[9].map((e) => plannedCourse(ebms, p, e));
     expect(courses.map((c) => c.name)).toEqual([
       'English 9 CP', 'Algebra I CP', 'Biology with Lab CP', 'World History CP', 'Spanish I CP', 'Phys Ed 9', 'Health 9', 'Culinary Arts',
@@ -27,8 +27,15 @@ describe('a new plan', () => {
     expect(summarize(ebms, p).cumulative.weighted.text).toBeNull();
   });
 
+  it('can start at Honors, using College Prep where a subject has no Honors course', () => {
+    const p = createPlan(ebms, 11, 'dance', 'Honors');
+    const names = (g: GradeLevel) => p.years[g].map((e) => plannedCourse(ebms, p, e).name);
+    expect(names(9).slice(0, 5)).toEqual(['English 9 Honors', 'Geometry Honors', 'Biology with Lab Honors', 'World History Honors', 'Spanish I CP']);
+    expect(names(11).slice(0, 4)).toEqual(['English 11 Honors', 'Statistics Honors', 'Physics with Lab CP', 'US History I Honors']);
+  });
+
   it("keeps the 12th-grade major's credits marked as a guess, even for a confirmed major", () => {
-    const p = createPlan(ebms, 12, 'manufacturing-engineering-and-automation');
+    const p = createPlan(ebms, 12, 'manufacturing-engineering-and-automation', 'CP');
     const major = p.years[12][at(p, 12, 'Career major')]!;
     expect(plannedCourse(ebms, p, major)).toMatchObject({ credits: 20, confidence: 'Ask counselor', creditsEditable: true });
   });
@@ -52,7 +59,7 @@ describe('GPA of a plan', () => {
   });
 
   it('uses the final grade instead of marking periods once there is one', () => {
-    let p = setGrade(createPlan(ebms, 9, 'dance'), 9, 0, 0, 'C');
+    let p = setGrade(createPlan(ebms, 9, 'dance', 'CP'), 9, 0, 0, 'C');
     p = setGrade(p, 9, 0, 'final', 'A');
     expect(attemptsOf(ebms, p, p.years[9][0]!)).toEqual([{ credits: 5, level: 'CP', letter: 'A' }]);
   });
@@ -63,7 +70,7 @@ describe('GPA of a plan', () => {
   });
 
   it('does not count a course until its credits are known', () => {
-    let p = addCourse(ebms, createPlan(ebms, 12, 'dance'), 12, '12-visual-arts-cp');
+    let p = addCourse(ebms, createPlan(ebms, 12, 'dance', 'CP'), 12, '12-visual-arts-cp');
     const i = p.years[12].length - 1;
     p = setGrade(p, 12, i, 'final', 'A');
     expect(summarize(ebms, p).cumulative.attempted).toBe(0);

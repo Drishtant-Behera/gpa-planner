@@ -6,6 +6,7 @@ import {
 import type { GradeLevel, SchoolConfig } from '../schools/types';
 import { CourseRow } from './CourseRow';
 import { CoursePicker } from './CoursePicker';
+import { ImportDialog } from './ImportDialog';
 import { Scoreboard } from './Scoreboard';
 
 interface Props {
@@ -29,6 +30,7 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   /** The row being swapped, or 'new' when adding a course. */
   const [picking, setPicking] = useState<number | 'new' | null>(null);
+  const [importing, setImporting] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   const moveFocus = useRef(false);
 
@@ -85,6 +87,9 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
           ))}
         </nav>
         <section class="sheet" aria-label={`${year}th grade courses`}>
+          <button type="button" class="add import-open" onClick={() => setImporting(true)}>
+            Import grades from Genesis
+          </button>
           {usesPeriods && (
             <div class="slots" role="group" aria-label="Which grades are you entering?">
               {[...Array(school.markingPeriods).keys(), 'final' as const].map((s) => (
@@ -129,6 +134,20 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
         </section>
       </div>
 
+      {importing && (
+        <ImportDialog
+          school={school}
+          plan={plan}
+          onClose={() => setImporting(false)}
+          onSave={(next, year) => {
+            onChange(next);
+            setImporting(false);
+            setYear(year);
+            setSlot(year === next.grade ? startingSlot(next.years[year]) : 'final');
+            setOpen(null);
+          }}
+        />
+      )}
       {picking !== null && (
         <CoursePicker
           school={school}

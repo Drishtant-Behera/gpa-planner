@@ -22,6 +22,8 @@ export interface Attempt {
    * A grade for 1 of 4 marking periods counts for a quarter of the credits.
    */
   periods?: number;
+  /** Marking periods the course runs for, when it isn't the whole year. PE runs for 3, so each counts for a third. */
+  outOf?: number;
 }
 
 /** Running totals, kept exact. Add totals from several years to get a cumulative GPA. */
@@ -66,10 +68,11 @@ export function attemptedCredits(school: SchoolConfig, attempt: Attempt): Fracti
   const credits = fromDecimal(attempt.credits);
   if (attempt.periods === undefined) return credits;
   const { periods } = attempt;
-  if (!Number.isInteger(periods) || periods < 1 || periods > school.markingPeriods) {
-    throw new Error(`periods must be a whole number from 1 to ${school.markingPeriods}, got ${periods}`);
+  const outOf = attempt.outOf ?? school.markingPeriods;
+  if (!Number.isInteger(periods) || periods < 1 || periods > outOf) {
+    throw new Error(`periods must be a whole number from 1 to ${outOf}, got ${periods}`);
   }
-  return mul(credits, frac(BigInt(periods), BigInt(school.markingPeriods)));
+  return mul(credits, frac(BigInt(periods), BigInt(outOf)));
 }
 
 /** Weighted and unweighted points per credit for one letter at one level. */
@@ -146,13 +149,15 @@ export function attemptFor(course: Course, letter: string, periods?: number): At
   }
   const attempt: Attempt = { credits: course.credits, level: course.level, letter };
   if (periods !== undefined) attempt.periods = periods;
+  if (course.markingPeriods !== undefined) attempt.outOf = course.markingPeriods;
   return attempt;
 }
 
-/** The letter a percentage earns on the school's scale (the percentage is not rounded first). */
+/** The letter a percentage earns on the school's scale (rounded to a whole number first if the school does that). */
 export function letterForPercent(school: SchoolConfig, percent: number): string {
   if (!Number.isFinite(percent) || percent < 0) throw new Error(`Not a percentage: ${percent}`);
-  const found = school.letters.find((l) => percent >= l.minPercent);
+  const p = school.roundsPercents ? toNumber(roundHalfUp(fromDecimal(percent), 0)) : percent;
+  const found = school.letters.find((l) => p >= l.minPercent);
   if (!found) throw new Error(`${school.shortName}: no letter for ${percent}%`);
   return found.letter;
 }

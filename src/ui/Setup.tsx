@@ -1,17 +1,19 @@
 import { useState } from 'preact/hooks';
 import type { Plan } from '../plan/plan';
+import { findLevel } from '../engine/gpa';
 import { GRADE_LEVELS, type GradeLevel, type SchoolConfig } from '../schools/types';
 
 interface Props {
   school: SchoolConfig;
   /** Set when the student is changing an existing plan. */
   plan: Plan | null;
-  onDone: (grade: GradeLevel, majorId: string) => void;
+  onDone: (grade: GradeLevel, majorId: string, level: string) => void;
 }
 
 export function Setup({ school, plan, onDone }: Props) {
   const [grade, setGrade] = useState<GradeLevel | null>(plan?.grade ?? null);
   const [majorId, setMajorId] = useState(plan?.majorId ?? '');
+  const [level, setLevel] = useState('');
   const tracks = [...new Set(school.careerMajors.map((m) => m.track))];
 
   return (
@@ -24,7 +26,7 @@ export function Setup({ school, plan, onDone }: Props) {
         class="setup-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (grade && majorId) onDone(grade, majorId);
+          if (grade && majorId && (plan || level)) onDone(grade, majorId, level);
         }}
       >
         <fieldset>
@@ -57,6 +59,20 @@ export function Setup({ school, plan, onDone }: Props) {
             ))}
           </select>
         </label>
+        {!plan && (
+          <fieldset>
+            <legend>What level are most of your classes?</legend>
+            <div class="grades levels">
+              {school.starting.levels.map((id) => (
+                <label key={id}>
+                  <input type="radio" name="level" required checked={level === id} onChange={() => setLevel(id)} />
+                  <span>{findLevel(school, id).label}</span>
+                </label>
+              ))}
+            </div>
+            <p class="tip">You can change any class after this, including to AP.</p>
+          </fieldset>
+        )}
         <button type="submit" class="primary">
           {plan ? 'Save changes' : 'Show my courses'}
         </button>

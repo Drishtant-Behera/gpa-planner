@@ -7,8 +7,7 @@ export function Rules({ school }: { school: SchoolConfig }) {
     <details class="rules">
       <summary>How {school.shortName} GPA is worked out</summary>
       <p>
-        Each letter is worth points. Weighted GPA adds a bonus for the course's level. Bigger courses count more: points are multiplied by credits, added up, and divided by total credits. A marking period counts for 1/
-        {school.markingPeriods} of the course.
+        Each letter is worth points. Weighted GPA adds a bonus for the course's level. Bigger courses count more: points are multiplied by credits, added up, and divided by total credits. A marking period counts for its share of the course: 1/{school.markingPeriods} for a full-year class, 1/3 for PE, all of it for Health.
       </p>
       <div class="rules-tables">
         <table>

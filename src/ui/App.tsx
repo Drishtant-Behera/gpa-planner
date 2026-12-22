@@ -15,8 +15,8 @@ export function App({ school }: { school: SchoolConfig }) {
     setPlan(next);
     setSaved(savePlan(next));
   };
-  const finishSetup = (grade: GradeLevel, majorId: string) => {
-    update(plan ? { ...plan, grade, majorId } : createPlan(school, grade, majorId));
+  const finishSetup = (grade: GradeLevel, majorId: string, level: string) => {
+    update(plan ? { ...plan, grade, majorId } : createPlan(school, grade, majorId, level));
     setEditing(false);
     window.scrollTo(0, 0);
   };

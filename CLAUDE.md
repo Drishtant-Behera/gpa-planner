@@ -15,14 +15,15 @@ An unofficial GPA calculator and academic planner for East Brunswick Magnet Scho
 - Works well on phones and school Chromebooks; nothing to install.
 - Always show: "Unofficial estimate. Confirm with your counselor."
 - Free hosting (GitHub Pages via `.github/workflows/ci.yml`), no ads.
-- Ask before adding any dependency beyond the agreed ones (vite, typescript, vitest, preact). Never add a backend.
+- Ask before adding any dependency beyond the agreed ones (vite, typescript, vitest, preact, pdfjs-dist). Never add a backend.
 
 ## Architecture
 
 - `src/engine/`: pure functions, no DOM, the same for every school. All arithmetic is exact (`fraction.ts`, BigInt numerator/denominator); round once at the end, half-up. Never use floating-point maths or `toFixed` for GPA values.
 - `src/schools/<school>/config.ts`: the school's rules. `data/<school>/*.csv`: its catalog (edit the CSVs, not generated code; the config loads them with `?raw`). Adding a school = adding these plus an entry in `src/schools/index.ts`, never engine changes.
+- `src/import/`: reads text pasted from Genesis (gradebook or transcript). Pasted text also holds names, emails and addresses: keep only courses and grades, never save or log the text. The gradebook's FG column is a running average, so it is not imported while marking periods are missing.
 - `src/plan/`: the student's plan (courses, grades, saving), pure and tested. `src/ui/`: Preact screens, no GPA maths. School colors are the variables at the top of `src/style.css`.
-- A course's final grade replaces its marking periods. New plans start at College Prep (`starting` in the config), never at a real student's schedule.
+- A course's final grade replaces its marking periods. New plans start at the level the student picks, College Prep or Honors (`starting` in the config), never at a real student's schedule.
 - Each course: name, other names, grade, level, subject, credits, dual-credit flag, confidence (Confirmed / Published / Inferred / Ask counselor). The UI flags anything Inferred or Ask counselor, and any unverified rule (`unverifiedRulesUsed`).
 - Confidence is about the rules a course relies on, never about whether a particular student took it.
 
@@ -32,9 +33,9 @@ An unofficial GPA calculator and academic planner for East Brunswick Magnet Scho
 - Bonuses added to points: AP +1.0, Honors +0.5, CP +0.25, career major +0.25 (as CP), PE and Health +0 (they still count). Dual credit adds nothing beyond the level. Standard (no level): +0, unverified. Failing grade gets no bonus: an assumption, unverified.
 - GPA = Σ(credits × (points + bonus)) / Σ(credits attempted). Unweighted: same points, no bonus (A+ = 4.3 there too).
 - Credits: core 5, PE 3.75, Health 1.25, career major 10 (9th) and 15 (10th-11th); 12th unknown (20 is a guess).
-- Current-year marking-period grades count in cumulative GPA right away, each MP at 1/4 of the course's credits.
+- Current-year marking-period grades count in cumulative GPA right away, each MP at its share of the course: 1/4 for full-year courses, 1/3 for PE (runs 3 MPs), all of it for Health (runs 1). Verified. Set in the `Marking periods` column of courses.csv.
 - Round to 4 decimals, half-up: 3.80625 -> 3.8063.
-- Percent -> letter (2025-26 School Profile): A+ 98-100, A 92-97, A- 90-91, B+ 86-89, B 82-85, B- 80-81, C+ 76-79, C 72-75, C- 70-71, D 65-69, F below 65, minimum grade 50. A 2023 syllabus puts B+ at 87 and C+ at 77, so those cutoffs are configurable and unverified.
+- Percent -> letter (2025-26 School Profile): A+ 98-100, A 92-97, A- 90-91, B+ 86-89, B 82-85, B- 80-81, C+ 76-79, C 72-75, C- 70-71, D 65-69, F below 65, minimum grade 50. A 2023 syllabus puts B+ at 87 and C+ at 77, so cutoffs are configurable. Genesis confirms B+ at 86 and that percents are rounded half-up first; C+ at 76 is unverified.
 
 A rules change that breaks the tests must not ship: CI deploys only after all tests pass.
 
@@ -44,7 +45,7 @@ A rules change that breaks the tests must not ship: CI deploys only after all te
 2. Core UI: pick grade level and career major, get pre-filled courses (credits and levels filled in), swap any course, enter letter grades, see weighted and unweighted GPA. Under a minute on a phone. **Done.**
 3. What-if: change any grade or level and see the GPA change. "AP vs Honors": the AP grade needed to beat a given Honors grade.
 4. Four-year planner: projected GPA through 12th grade.
-5. Import by copy-paste from the Genesis grades page, parsed in the browser. Names can be cut off ("Manufacturing Engineering & Automa"), so match by prefix and other names.
+5. Import by copy-paste from the Genesis grades page, parsed in the browser. Names can be cut off ("Manufacturing Engineering & Automa"), so match by prefix and other names. **Built: gradebook paste, transcript paste, transcript PDF upload.** A transcript's current school year imports courses only, never grades.
 6. College views, labeled as approximations: unweighted 4.0 scale (A+ = 4.0), core-only unweighted, core weighted (+0.5 Honors, +1 AP).
 
 Not in scope: Genesis login, storing passwords, browser extensions, a backend.

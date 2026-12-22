@@ -50,6 +50,8 @@ export interface Course {
   subject: string;
   /** Credits for the full course; null when unknown. */
   credits: number | null;
+  /** How many marking periods the course runs for, when it isn't the whole year (PE 3, Health 1). */
+  markingPeriods?: number;
   dualCredit: boolean;
   confidence: Confidence;
   note?: string;
@@ -87,13 +89,16 @@ export interface SchoolConfig {
   failingGetsBonus: { value: boolean; verified: boolean };
   /** GPAs are rounded half-up (3.80625 -> 3.8063) to this many decimals. */
   roundingDecimals: number;
-  /** Marking periods in a year. A marking-period grade counts for credits / this number. */
+  /** Marking periods in a year. A grade counts for credits / this number, unless the course sets its own. */
   markingPeriods: number;
+  /** Whether a percentage is rounded half-up to a whole number before it becomes a letter. */
+  roundsPercents: boolean;
   /** Lowest percentage the school records. */
   minimumPercent: number;
   courses: readonly Course[];
-  /** What a new plan is pre-filled with: one course per subject, at this level when the subject has it. */
-  starting: { level: string; subjects: Readonly<Record<GradeLevel, readonly string[]>> };
+  /** What a new plan is pre-filled with: one course per subject, at the level the student picks from `levels`.
+   * A subject without that level uses the first of `levels` it does have. */
+  starting: { levels: readonly string[]; subjects: Readonly<Record<GradeLevel, readonly string[]>> };
   careerMajors: readonly CareerMajor[];
   sources: readonly Source[];
   /** Things still to confirm, shown in the UI. */

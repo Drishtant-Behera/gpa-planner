@@ -40,11 +40,13 @@ export function validateSchool(school: SchoolConfig): string[] {
     if (courseIds.has(c.id)) say(`course id ${c.id} appears twice`);
     courseIds.add(c.id);
     if (!levelIds.has(c.level)) say(`course "${c.name}" has unknown level ${c.level}`);
+    if (c.markingPeriods !== undefined && c.markingPeriods > school.markingPeriods) say(`course "${c.name}" has more marking periods than the year`);
     if (c.credits === null && c.confidence !== 'Ask counselor') {
       say(`course "${c.name}" has no credits, so its confidence must be "Ask counselor"`);
     }
   }
-  if (!levelIds.has(school.starting.level)) say(`starting level ${school.starting.level} is unknown`);
+  if (school.starting.levels.length === 0) say('has no starting levels');
+  for (const id of school.starting.levels) if (!levelIds.has(id)) say(`starting level ${id} is unknown`);
   for (const grade of GRADE_LEVELS) {
     for (const subject of school.starting.subjects[grade]) {
       if (!school.courses.some((c) => c.grade === grade && c.subject === subject)) say(`grade ${grade} has no ${subject} course to start with`);
