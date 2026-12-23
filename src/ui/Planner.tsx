@@ -87,9 +87,6 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
           ))}
         </nav>
         <section class="sheet" aria-label={`${year}th grade courses`}>
-          <button type="button" class="add import-open" onClick={() => setImporting(true)}>
-            Import grades from Genesis
-          </button>
           {usesPeriods && (
             <div class="slots" role="group" aria-label="Which grades are you entering?">
               {[...Array(school.markingPeriods).keys(), 'final' as const].map((s) => (
@@ -107,11 +104,27 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
               ))}
             </div>
           )}
-          <p class="hint">
-            {graded === 0
-              ? `Tap a grade box to add your ${activeSlot === 'final' ? 'final' : `marking period ${activeSlot + 1}`} grades. Tap a course name to swap it.`
-              : `${graded} of ${entries.length} grades added.`}
-          </p>
+          <div class="tools">
+            <div class="progress">
+              <p>
+                {graded} of {entries.length} grades added
+              </p>
+              <div class="bar" aria-hidden="true">
+                <div style={{ transform: `scaleX(${entries.length ? graded / entries.length : 0})` }} />
+              </div>
+            </div>
+            <button type="button" class="import-open" onClick={() => setImporting(true)}>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 13V3M6 7l4-4 4 4M3 12v5h14v-5" />
+              </svg>
+              Import grades from Genesis
+            </button>
+          </div>
+          {graded === 0 && (
+            <p class="hint">
+              Tap a grade box to add your {activeSlot === 'final' ? 'final' : `marking period ${activeSlot + 1}`} grades. Tap a course name to swap it.
+            </p>
+          )}
           <ul class="courses" ref={list}>
             {entries.map((entry, i) => (
               <CourseRow

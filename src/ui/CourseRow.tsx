@@ -33,7 +33,7 @@ export function CourseRow({ school, course, letter, overridden, open, onToggle, 
     <li class={open ? 'course is-open' : 'course'}>
       <div class="course-line">
         <button type="button" class="course-name" onClick={onSwap} aria-label={`${course.name}. Swap or remove this course`}>
-          <Notebook subject={course.subject} />
+          <Notebook name={course.name} subject={course.subject} />
           <span>
             <strong>{course.name}</strong>
             <small>{facts}</small>

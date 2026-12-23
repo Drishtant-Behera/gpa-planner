@@ -11,13 +11,14 @@ export function Scoreboard({ summary }: { summary: PlanSummary }) {
       <div class="score-main">
         <div class="score-big">
           <h2>Weighted GPA</h2>
-          {weighted.text ? <Jersey text={weighted.text} /> : <p class="score-empty">Add a grade to see it</p>}
+          {weighted.text ? <Jersey text={weighted.text} /> : <Jersey text="0.0000" ghost />}
         </div>
         <div class="score-small">
           <h2>Unweighted</h2>
-          {unweighted.text ? <Jersey text={unweighted.text} /> : <p class="score-empty">–</p>}
+          {unweighted.text ? <Jersey text={unweighted.text} /> : <Jersey text="0.0000" ghost />}
         </div>
       </div>
+      {!weighted.text && <p class="score-empty">Add your first grade to see your GPA.</p>}
       <p class="score-notice">Unofficial estimate. Confirm with your counselor.</p>
       </div>
       {weighted.text && (
@@ -43,12 +44,15 @@ export function Scoreboard({ summary }: { summary: PlanSummary }) {
           <p>{attempted} credits counted so far.</p>
           {unverified.length > 0 && (
             <div class="score-warn">
-              <strong>This GPA uses rules we haven't confirmed:</strong>
+              <strong>{unverified.length === 1 ? 'One rule here is our best guess' : `${unverified.length} rules here are our best guess`}</strong>
               <ul>
                 {unverified.map((u) => (
                   <li key={u}>{u}</li>
                 ))}
               </ul>
+              <a href="#rules" onClick={() => document.querySelector('#rules')?.setAttribute('open', '')}>
+                See how we worked out the rules
+              </a>
             </div>
           )}
         </div>

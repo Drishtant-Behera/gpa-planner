@@ -6,6 +6,8 @@
   --soft: #555e6a;
   --desk: #e6ebf2;
   --line: #d3dae4;
+  --edge: #7f8997; /* borders of things you can press or type in */
+  --lift: 0 1px 2px rgb(23 25 28 / 0.08), 0 8px 24px rgb(23 25 28 / 0.08);
   --sheet: #fff;
   color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -26,7 +28,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .link { background: none; border: 0; padding: 0.5rem 0.25rem; color: var(--school-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* First screen */
-.setup-head { background: var(--school); padding: 2.5rem 1.25rem 5.5rem; }
+.setup-head { background: var(--ink); color: #fff; padding: 2.5rem 1.25rem 5.5rem; }
 .setup-head > * { max-width: 34rem; margin-inline: auto; }
 .setup-head h1 { font-size: clamp(2.1rem, 9vw, 3.4rem); line-height: 1.02; font-weight: 850; letter-spacing: -0.035em; text-wrap: balance; }
 .setup-head p { margin-top: 1rem; font-size: 1.1rem; }
@@ -38,10 +40,10 @@ button { cursor: pointer; touch-action: manipulation; }
 .tip { margin-top: 0.6rem; color: var(--soft); font-size: 0.9rem; }
 .grades label { position: relative; cursor: pointer; }
 .grades input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.grades span { display: grid; place-items: center; height: 3.75rem; border: 2px solid var(--line); border-radius: 8px; font-size: 1.25rem; font-weight: 750; }
+.grades span { display: grid; place-items: center; height: 3.75rem; border: 2px solid var(--edge); border-radius: 8px; font-size: 1.25rem; font-weight: 750; }
 .grades input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
 .grades input:focus-visible + span { outline: 3px solid #1c6dd0; outline-offset: 2px; }
-.field select { width: 100%; height: 3.25rem; padding: 0 0.75rem; border: 2px solid var(--line); border-radius: 8px; background: #fff; text-overflow: ellipsis; }
+.field select { width: 100%; height: 3.25rem; padding: 0 0.75rem; border: 2px solid var(--edge); border-radius: 8px; background: #fff; text-overflow: ellipsis; }
 .primary { height: 3.5rem; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 1.1rem; font-weight: 700; }
 .quiet { color: var(--soft); font-size: 0.9rem; text-align: center; }
 
@@ -56,15 +58,18 @@ button { cursor: pointer; touch-action: manipulation; }
 .score-main { display: flex; align-items: flex-end; gap: 1.25rem; padding: 0.7rem 1rem 0.4rem; }
 .score-big { flex: 1.75; }
 .score-small { flex: 1; }
-.score-empty { font-weight: 800; font-size: 1.15rem; min-height: 2.5rem; display: flex; align-items: center; }
+.score-empty { padding: 0.2rem 1rem 0.3rem; font-weight: 700; }
 .jersey { display: block; width: 100%; margin-top: 0.3rem; }
 .jersey path { fill: none; stroke-linejoin: miter; }
-.jersey-edge path { stroke: #fff; stroke-width: 29; stroke-linecap: square; }
-.jersey-fill path { stroke: var(--ink); stroke-width: 17; }
+.jersey-edge path { stroke: #fff; stroke-width: 28; stroke-linecap: square; }
+.jersey-fill path { stroke: var(--ink); stroke-width: 17; stroke-linecap: square; }
+.jersey.is-ghost .jersey-edge path { stroke: #b85f12; stroke-width: 21; }
+.jersey.is-ghost .jersey-fill path { stroke: var(--school); }
 .score-notice { padding: 0.15rem 1rem 0.6rem; font-size: clamp(0.72rem, 3.45vw, 0.85rem); font-weight: 600; }
 .score-more { background: #fff; padding: 0.75rem 1rem; font-size: 0.95rem; }
 .score-more p { color: var(--soft); margin-top: 0.4rem; }
-.score-warn { margin-top: 0.75rem; }
+.score-warn { margin-top: 0.75rem; padding: 0.7rem 0.8rem; border-radius: 8px; background: #fff1e4; }
+.score-warn a { color: var(--school-deep); font-weight: 600; }
 .score-warn ul { padding-left: 1.2rem; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 0.35rem 0.5rem 0.35rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }
@@ -89,7 +94,7 @@ tbody th { font-weight: 700; }
 .course-name span, .option span { min-width: 0; flex: 1; }
 .course-name strong, .option strong { display: block; line-height: 1.25; font-weight: 650; }
 .course-name small, .option small { color: var(--soft); font-size: 0.875rem; }
-.notebook { width: 1.75rem; flex: none; }
+.notebook { width: 2.5rem; flex: none; }
 .grade { flex: none; width: 4.25rem; height: 3rem; border: 2px dashed #8a94a3; border-radius: 8px; background: none; color: var(--soft); font-weight: 600; }
 .grade.has-letter { border: 2px solid var(--ink); color: var(--ink); font-size: 1.35rem; font-weight: 850; }
 .is-open .grade { border-style: solid; border-color: var(--school); background: #fff1e4; color: var(--ink); }
@@ -97,13 +102,13 @@ tbody th { font-weight: 700; }
 .letters button { height: 2.9rem; border: 0; border-radius: 6px; background: var(--desk); font-weight: 750; }
 .letters button[aria-pressed='true'] { background: var(--school); }
 .letters .clear { background: none; font-weight: 600; text-decoration: underline; }
-.flag { margin: 0 0 0.5rem 2.5rem; font-size: 0.875rem; color: var(--soft); }
+.flag { margin: 0 0 0.5rem 3.25rem; font-size: 0.875rem; color: var(--soft); }
 .flag strong { color: var(--school-deep); }
-.credits { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.4rem 2.5rem; font-size: 0.9rem; }
-.credits input { width: 4rem; height: 2.5rem; padding: 0 0.5rem; border: 2px solid var(--line); border-radius: 6px; font-size: 1rem; }
+.credits { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.4rem 3.25rem; font-size: 0.9rem; }
+.credits input { width: 4rem; height: 2.5rem; padding: 0 0.5rem; border: 2px solid var(--edge); border-radius: 6px; font-size: 1rem; }
 .credits input[aria-invalid='true'] { border-color: #c92a2a; }
 .credits span { color: var(--soft); }
-.add { width: 100%; min-height: 3rem; margin-top: 0.5rem; border: 2px solid var(--line); border-radius: 8px; background: none; font-weight: 700; }
+.add { width: 100%; min-height: 3rem; margin-top: 0.5rem; border: 2px solid var(--edge); border-radius: 8px; background: none; font-weight: 700; }
 
 /* Course picker: a sheet from the bottom on phones, a centered box on bigger screens */
 .picker { width: 100%; max-width: 36rem; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; color: inherit; }
@@ -111,7 +116,7 @@ tbody th { font-weight: 700; }
 .picker-body { display: flex; flex-direction: column; max-height: 88dvh; padding: 1rem 1rem 0.75rem; }
 .picker header, .picker footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .picker h2 { font-size: 1.2rem; line-height: 1.2; }
-.picker input { flex: none; height: 3rem; margin: 0.6rem 0 0.25rem; padding: 0 0.75rem; border: 2px solid var(--line); border-radius: 8px; font-size: 1rem; }
+.picker input { flex: none; height: 3rem; margin: 0.6rem 0 0.25rem; padding: 0 0.75rem; border: 2px solid var(--edge); border-radius: 8px; font-size: 1rem; }
 .picker-list { overflow-y: auto; flex: 1; padding: 0 4px; }
 .picker h3 { padding: 0.8rem 0 0.2rem; font-size: 0.95rem; color: var(--soft); }
 .option { width: 100%; border-top: 1px solid var(--line); }
@@ -152,7 +157,7 @@ tbody th { font-weight: 700; }
   .score { grid-column: 2; grid-row: 2; position: sticky; top: 1rem; margin-top: 2.75rem; border-radius: 12px; overflow: hidden; }
   .score-main { flex-direction: column; align-items: stretch; padding: 1.1rem 1.25rem 0.75rem; }
   .score-small { width: 60%; }
-  .score-notice, .score-more { padding-inline: 1.25rem; }
+  .score-notice, .score-more, .score-empty { padding-inline: 1.25rem; }
 }
 /* Only for a mouse or trackpad: on touch screens, hover styles stick after a tap. */
 @media (hover: hover) {
@@ -163,15 +168,14 @@ tbody th { font-weight: 700; }
 }
 
 /* Pasting grades from Genesis */
-.import-open { margin: 0 0 0.75rem; border-color: var(--ink); }
 .paste { display: grid; gap: 0.9rem; overflow-y: auto; padding: 0.5rem 4px 4px; }
 .paste ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.4rem; }
-.paste textarea { width: 100%; min-height: 6rem; padding: 0.75rem; border: 2px solid var(--line); border-radius: 8px; font: inherit; resize: vertical; }
+.paste textarea { width: 100%; min-height: 6rem; padding: 0.75rem; border: 2px solid var(--edge); border-radius: 8px; font: inherit; resize: vertical; }
 .problem { padding: 0.75rem; border-radius: 8px; background: #fdecec; }
 .found { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
 .found > div { flex: 1; min-width: 0; }
 .found-name { display: block; font-size: 0.875rem; color: var(--soft); overflow-wrap: anywhere; }
-.found select { width: 100%; height: 2.6rem; border: 2px solid var(--line); border-radius: 6px; background: #fff; font-weight: 650; text-overflow: ellipsis; }
+.found select { width: 100%; height: 2.6rem; border: 2px solid var(--edge); border-radius: 6px; background: #fff; font-weight: 650; text-overflow: ellipsis; }
 .found select.unset { border-color: #c92a2a; }
 .found b { flex: none; max-width: 6.5rem; text-align: right; }
 .check { display: flex; gap: 0.7rem; align-items: center; padding: 0.8rem 0; border-top: 1px solid var(--line); cursor: pointer; }
@@ -185,3 +189,26 @@ tbody th { font-weight: 700; }
 .picker .upload input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .upload:has(:focus-visible) { outline: 3px solid #1c6dd0; outline-offset: 2px; }
 .upload.is-busy { background: var(--soft); }
+
+.setup-form, .sheet, .rules { box-shadow: var(--lift); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 0.9rem 0.25rem 0.8rem; }
+.progress { flex: 1 1 11rem; }
+.progress p { font-size: 0.95rem; font-weight: 650; }
+.bar { height: 6px; margin-top: 0.35rem; border-radius: 3px; background: var(--desk); overflow: hidden; }
+.bar div { height: 100%; background: var(--school); transform-origin: left; transition: transform 0.25s; }
+.import-open { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex: 0 1 auto; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 650; }
+.import-open svg { width: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hint { padding-top: 0; }
+@media (max-width: 859px) {
+  .import-open { flex: 1 1 100%; }
+}
+@media (min-width: 860px) {
+  .score { box-shadow: var(--lift); }
+}
+/* The new number pops when the GPA changes. */
+.score .jersey:not(.is-ghost) { animation: pop 0.2s ease-out; }
+@keyframes pop { from { transform: scale(0.94); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .score .jersey:not(.is-ghost) { animation: none; }
+  .bar div { transition: none; }
+}

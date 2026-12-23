@@ -4,7 +4,7 @@ import type { SchoolConfig } from '../schools/types';
 /** Shows the school's rules, so anyone (including guidance) can check how the numbers are made. */
 export function Rules({ school }: { school: SchoolConfig }) {
   return (
-    <details class="rules">
+    <details class="rules" id="rules">
       <summary>How {school.shortName} GPA is worked out</summary>
       <p>
         Each letter is worth points. Weighted GPA adds a bonus for the course's level. Bigger courses count more: points are multiplied by credits, added up, and divided by total credits. A marking period counts for its share of the course: 1/{school.markingPeriods} for a full-year class, 1/3 for PE, all of it for Health.

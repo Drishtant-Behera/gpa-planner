@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { findLevel } from '../engine/gpa';
-import { CAREER_MAJOR, findCourse, plannedCourse, type Plan } from '../plan/plan';
+import { CAREER_MAJOR, findCourse, findMajor, plannedCourse, type Plan } from '../plan/plan';
 import type { Course, GradeLevel, SchoolConfig } from '../schools/types';
 import { Notebook } from './Notebook';
 
@@ -61,7 +61,7 @@ export function CoursePicker({ school, plan, year, index, onPick, onRemove, onCl
               <h3>{g.title}</h3>
               {g.courses.map((c) => (
                 <button key={c.id} type="button" class="option" aria-pressed={c.id === current?.id} onClick={() => (c.id === current?.id ? dialog.current?.close() : onPick(c.id))}>
-                  <Notebook subject={c.subject} />
+                  <Notebook name={c.subject === CAREER_MAJOR ? findMajor(school, plan.majorId).name : c.name} subject={c.subject} />
                   <span>
                     <strong>{c.name}</strong>
                     <small>
