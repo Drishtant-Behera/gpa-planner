@@ -1,8 +1,8 @@
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { findLevel } from '../engine/gpa';
-import { needsChecking, readCredits, type PlannedCourse } from '../plan/plan';
+import { readCredits, type PlannedCourse } from '../plan/plan';
 import type { SchoolConfig } from '../schools/types';
-import { LEAVE_MS } from './motion';
+import { leave, LEAVE_MS } from './motion';
 import { Notebook } from './Notebook';
 
 interface Props {
@@ -17,11 +17,13 @@ interface Props {
   onToggle: () => void;
   onLetter: (letter: string | null) => void;
   onSwap: () => void;
+  onRemove: () => void;
   onCredits: (credits: number | null) => void;
 }
 
-export function CourseRow({ school, course, letter, meets, overridden, open, onToggle, onLetter, onSwap, onCredits }: Props) {
+export function CourseRow({ school, course, letter, meets, overridden, open, onToggle, onLetter, onSwap, onRemove, onCredits }: Props) {
   const lettersId = useId();
+  const row = useRef<HTMLLIElement>(null);
   // Keep the letters on the page while they roll shut.
   const [closing, setClosing] = useState(false);
   useEffect(() => {
@@ -46,9 +48,9 @@ export function CourseRow({ school, course, letter, meets, overridden, open, onT
   ].join(', ');
 
   return (
-    <li class={open ? 'course is-open' : 'course'}>
+    <li ref={row} class={open ? 'course is-open' : 'course'}>
       <div class="course-line">
-        <button type="button" class="course-name" onClick={onSwap} aria-label={`${course.name}. Swap or remove this course`}>
+        <button type="button" class="course-name" onClick={onSwap} aria-label={`${course.name}. Swap this course`}>
           <Notebook name={course.name} subject={course.subject} />
           <span>
             <strong>{course.name}</strong>
@@ -66,6 +68,11 @@ export function CourseRow({ school, course, letter, meets, overridden, open, onT
         >
           {letter ?? (meets ? 'Grade' : 'No class')}
         </button>
+        <button type="button" class="remove" aria-label={`Remove ${course.name}`} title="Remove this course" onClick={() => leave(row.current, onRemove)}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.500 3.500l9 9M12.500 3.500l-9 9" />
+          </svg>
+        </button>
       </div>
 
       {course.creditsEditable && (
@@ -81,12 +88,12 @@ export function CourseRow({ school, course, letter, meets, overridden, open, onT
               onCredits(readCredits(e.currentTarget.value));
             }}
           />
-          <span>{badCredits ? 'Enter a number from 0.5 to 40.' : course.credits === null ? 'Needed before this course can count.' : 'A guess. Fix it if you know the real number.'}</span>
+          <span>{badCredits ? 'Enter a number from 0.5 to 40.' : course.credits === null ? 'Needed before this course can count.' : 'Change this if your transcript shows a different number.'}</span>
         </label>
       )}
-      {needsChecking(course) && (
+      {course.confidence === 'Ask counselor' && (
         <p class="flag">
-          <strong>{course.confidence === 'Inferred' ? 'Our best guess.' : 'Ask your counselor.'}</strong> {course.note}
+          <strong>Ask your counselor.</strong> {course.note}
         </p>
       )}
 

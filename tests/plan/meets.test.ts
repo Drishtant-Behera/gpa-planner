@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPlan, meetsIn, nextUngraded, plannedCourse, setGrade } from '../../src/plan/plan';
+import { createPlan, meetsIn, nextUngraded, plannedCourse, removeCourse, restoreCourse, setGrade } from '../../src/plan/plan';
 import { ebms } from '../../src/schools/ebms/config';
 
 // Made-up student.
@@ -30,5 +30,16 @@ describe('PE and Health split the year', () => {
   it('skips the course that is off when moving to the next grade', () => {
     const plan = setGrade(start, 11, health, 1, 'A');
     expect(nextUngraded(plan.years[11], pe - 1, 1, (i) => meetsIn(ebms, plan, 11, i, 1))).not.toBe(pe);
+  });
+});
+
+describe('removing a course', () => {
+  it('can be undone, with its grades and place kept', () => {
+    const plan = setGrade(start, 11, 2, 0, 'B+');
+    const entry = plan.years[11][2]!;
+    const without = removeCourse(plan, 11, 2);
+    expect(without.years[11]).toHaveLength(plan.years[11].length - 1);
+    expect(without.years[11]).not.toContain(entry);
+    expect(restoreCourse(without, 11, 2, entry)).toEqual(plan);
   });
 });

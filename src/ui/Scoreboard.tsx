@@ -3,7 +3,7 @@ import { Jersey } from './Jersey';
 
 /** The GPA panel. On phones it sticks to the top, so the number is always in view while entering grades. */
 export function Scoreboard({ summary }: { summary: PlanSummary }) {
-  const { cumulative, years, unverified } = summary;
+  const { cumulative, years } = summary;
   const { weighted, unweighted, attempted } = cumulative;
   return (
     <section class="score" aria-label="Your GPA">
@@ -42,19 +42,6 @@ export function Scoreboard({ summary }: { summary: PlanSummary }) {
             </tbody>
           </table>
           <p>{attempted} credits counted so far.</p>
-          {unverified.length > 0 && (
-            <div class="score-warn">
-              <strong>{unverified.length === 1 ? 'One rule here is our best guess' : `${unverified.length} rules here are our best guess`}</strong>
-              <ul>
-                {unverified.map((u) => (
-                  <li key={u}>{u}</li>
-                ))}
-              </ul>
-              <a href="#rules">
-                See how we worked out the rules
-              </a>
-            </div>
-          )}
         </div>
       )}
     </section>

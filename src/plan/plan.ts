@@ -185,6 +185,11 @@ export function removeCourse(plan: Plan, grade: GradeLevel, index: number): Plan
   return editYear(plan, grade, (entries) => entries.filter((_, i) => i !== index));
 }
 
+/** Puts a removed course back where it was, grades included. */
+export function restoreCourse(plan: Plan, grade: GradeLevel, index: number, entry: Entry): Plan {
+  return editYear(plan, grade, (entries) => [...entries.slice(0, index), entry, ...entries.slice(index)]);
+}
+
 /** The next course after `index` with no grade in this slot, wrapping round; null when all are filled in. */
 export function nextUngraded(entries: readonly Entry[], index: number, slot: Slot, meets: (index: number) => boolean = () => true): number | null {
   for (let step = 1; step < entries.length; step++) {

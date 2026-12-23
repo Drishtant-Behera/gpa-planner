@@ -9,7 +9,8 @@
   --edge: #7f8997; /* borders of things you can press or type in */
   --lift: 0 1px 2px rgb(23 25 28 / 0.08), 0 8px 24px rgb(23 25 28 / 0.08);
   --sheet: #fff;
-  --head: #17191c; /* the band on the first screen */
+  --head: #17191c; /* the band on the first screen, which is always light */
+  --on-head: #fff;
   --fill: #2a2e35; /* solid buttons */
   --fill-hover: #3b414a;
   --fill-edge: #060708;
@@ -41,7 +42,6 @@
   --edge: #6f7a88;
   --lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
   --sheet: #1b1e23;
-  --head: linear-gradient(#2b313a, var(--desk)); /* fades into the page, so there is no hard edge */
   --fill: #3a414b;
   --fill-hover: #4a525e;
   --pick: #f0f2f5;
@@ -69,7 +69,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .link { background: none; border: 0; padding: 0.5rem 0.25rem; color: var(--school-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* First screen */
-.setup-head { background: var(--head); color: #fff; padding: 2.5rem 1.25rem 5.5rem; }
+.setup-head { background: var(--head); color: var(--on-head); padding: 2.5rem 1.25rem 5.5rem; }
 .setup-head > * { max-width: 34rem; margin-inline: auto; }
 .setup-head h1 { font-size: clamp(2.1rem, 9vw, 3.4rem); line-height: 1.02; font-weight: 850; letter-spacing: -0.035em; text-wrap: balance; }
 .setup-head p { margin-top: 1rem; font-size: 1.1rem; }
@@ -102,17 +102,13 @@ button { cursor: pointer; touch-action: manipulation; }
 .score-small { flex: 1; }
 .score-empty { padding: 0.2rem 1rem 0.3rem; font-weight: 700; }
 .jersey { display: block; width: 100%; margin-top: 0.3rem; }
-.jersey path { fill: none; stroke-linejoin: miter; }
-.jersey-edge path { stroke: #fff; stroke-width: 28; stroke-linecap: square; }
-.jersey-fill path { stroke: var(--on-school); stroke-width: 17; stroke-linecap: square; }
-.jersey.is-ghost .jersey-edge path { stroke: #b85f12; stroke-width: 21; }
-.jersey.is-ghost .jersey-fill path { stroke: var(--school); }
+.jersey-edge path { fill: #fff; stroke: #fff; stroke-width: 12; stroke-linejoin: round; }
+.jersey-fill path { fill: var(--on-school); }
+.jersey.is-ghost .jersey-edge path { fill: none; stroke: #b85f12; stroke-width: 4; }
+.jersey.is-ghost .jersey-fill path { fill: var(--school); }
 .score-notice { padding: 0.15rem 1rem 0.6rem; font-size: clamp(0.72rem, 3.45vw, 0.85rem); font-weight: 600; }
 .score-more { background: var(--sheet); padding: 0.75rem 1rem; font-size: 0.95rem; }
 .score-more p { color: var(--soft); margin-top: 0.4rem; }
-.score-warn { margin-top: 0.75rem; padding: 0.7rem 0.8rem; border-radius: 8px; background: var(--glow); }
-.score-warn a { color: var(--school-deep); font-weight: 600; }
-.score-warn ul { padding-left: 1.2rem; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 0.35rem 0.5rem 0.35rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }
 thead th { color: var(--soft); font-size: 0.85rem; }
@@ -384,13 +380,13 @@ tbody th { font-weight: 700; }
 @keyframes pop { from { transform: scale(0.94); opacity: 0.6; } }
 
 /* Hovering, for a mouse or trackpad only. Buttons rise a little; pressing still sinks them. */
-.link, .foot a, .score-warn a { transition: color 0.15s, text-underline-offset 0.15s, text-decoration-thickness 0.15s; }
+.link, .foot a { transition: color 0.15s, text-underline-offset 0.15s, text-decoration-thickness 0.15s; }
 .field select, .found select, .credits input, .picker input, .paste textarea { transition: border-color 0.15s, transform 0.18s, box-shadow 0.18s; }
 .course, .option, .check { transition: background-color 0.15s; }
 .tabs button { transition: background-color 0.15s, transform 0.18s, box-shadow 0.18s; }
 .import-open svg { transition: transform 0.2s; }
 @media (hover: hover) {
-  .link:hover, .foot a:hover, .score-warn a:hover { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .link:hover, .foot a:hover { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .field select:hover, .found select:hover, .credits input:hover, .picker input:hover, .paste textarea:hover, .grades input:not(:checked):hover + span { border-color: var(--ink); }
   .grades input:not(:checked):hover + span, .add:hover, .grade:not(.is-off):hover { background: var(--hover); }
   .grade:not(.is-off):hover { border-color: var(--ink); color: var(--ink); }
@@ -435,3 +431,30 @@ tbody th { font-weight: 700; }
 }
 @keyframes turn { from { transform: rotate(-120deg) scale(0.4); } }
 .picker, .picker input, .paste textarea, .credits input { background-color: var(--sheet); }
+
+/* Removing a course */
+.remove { flex: none; display: grid; place-items: center; width: 2rem; height: 3rem; margin-left: -0.4rem; border: 0; border-radius: 6px; background: none; color: var(--soft); transition: color 0.15s, background-color 0.15s, transform 0.18s; }
+.remove svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.remove:active { transform: scale(0.85); }
+.removed { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.4rem; padding: 0.2rem 0.75rem; border-radius: 8px; background: var(--hover); }
+@media (hover: hover) {
+  .remove:hover { background: var(--bad); color: var(--ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .course.is-leaving { overflow: hidden; pointer-events: none; animation: slide-off var(--leave) ease-in forwards; }
+  .removed { animation: rise 0.3s var(--settle); }
+}
+@keyframes slide-off { from { max-height: 5rem; } 55% { transform: translateX(2.5rem); opacity: 0; max-height: 5rem; } to { transform: translateX(2.5rem); opacity: 0; max-height: 0; padding-block: 0; } }
+@media (max-width: 480px) {
+  .course-line, .course-name { gap: 0.5rem; }
+  .grade { width: 3.75rem; }
+  .remove { margin-right: -0.4rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { transition: background-color 0.3s; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme { animation: fade-in 0.4s 0.3s backwards; }
+  .stage.is-leaving .theme { animation: fade-away var(--leave) forwards; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  activeYears, addCourse, findMajor, gradeIn, meetsIn, nextUngraded, plannedCourse, removeCourse, setCredits, setGrade, summarize, swapCourse,
+  activeYears, addCourse, findMajor, gradeIn, meetsIn, nextUngraded, plannedCourse, removeCourse, restoreCourse, setCredits, setGrade, summarize, swapCourse,
   type Entry, type Plan, type Slot,
 } from '../plan/plan';
 import type { GradeLevel, SchoolConfig } from '../schools/types';
@@ -32,6 +32,9 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
   /** The row being swapped, or 'new' when adding a course. */
   const [picking, setPicking] = useState<number | 'new' | null>(null);
   const [importing, setImporting] = useState(false);
+  /** The course just removed, so it can be put back. */
+  const [removed, setRemoved] = useState<{ index: number; entry: Entry; name: string } | null>(null);
+  const undo = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const moveFocus = useRef(false);
 
@@ -57,7 +60,18 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
     return () => clearTimeout(timer);
   }, [open]);
 
+  const remove = (index: number) => {
+    const entry = entries[index];
+    if (!entry) return;
+    setRemoved({ index, entry, name: plannedCourse(school, plan, entry).name });
+    onChange(removeCourse(plan, year, index));
+    setOpen(null);
+  };
+  // The button that was pressed is gone, so keyboard users land on Undo.
+  useEffect(() => undo.current?.focus({ preventScroll: true }), [removed]);
+
   const showYear = (g: GradeLevel) => {
+    setRemoved(null);
     setYear(g);
     setSlot(g === plan.grade ? startingSlot(plan.years[g]) : 'final');
     setOpen(null);
@@ -138,7 +152,7 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
           <ul class="courses" ref={list}>
             {entries.map((entry, i) => (
               <CourseRow
-                key={`${year}-${i}-${entry.courseId}`}
+                key={`${year}-${entry.courseId}-${entries.slice(0, i).filter((e) => e.courseId === entry.courseId).length}`}
                 school={school}
                 course={plannedCourse(school, plan, entry)}
                 letter={gradeIn(entry, activeSlot)}
@@ -148,10 +162,27 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
                 onToggle={() => setOpen(open === i ? null : i)}
                 onLetter={(l) => pickLetter(i, l)}
                 onSwap={() => setPicking(i)}
+                onRemove={() => remove(i)}
                 onCredits={(c) => onChange(setCredits(plan, year, i, c))}
               />
             ))}
           </ul>
+          {removed && (
+            <p class="removed" role="status">
+              <span>Removed {removed.name}.</span>
+              <button
+                ref={undo}
+                type="button"
+                class="link"
+                onClick={() => {
+                  onChange(restoreCourse(plan, year, removed.index, removed.entry));
+                  setRemoved(null);
+                }}
+              >
+                Undo
+              </button>
+            </p>
+          )}
           <button type="button" class="add" onClick={() => setPicking('new')}>
             Add a course
           </button>
@@ -164,6 +195,7 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
           plan={plan}
           onClose={() => setImporting(false)}
           onSave={(next, year) => {
+            setRemoved(null);
             onChange(next);
             setImporting(false);
             setYear(year);
@@ -180,12 +212,13 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
           index={picking}
           onClose={() => setPicking(null)}
           onPick={(id) => {
+            setRemoved(null);
             onChange(picking === 'new' ? addCourse(school, plan, year, id) : swapCourse(plan, year, picking, id));
             setPicking(null);
             setOpen(null);
           }}
           onRemove={() => {
-            if (picking !== 'new') onChange(removeCourse(plan, year, picking));
+            if (picking !== 'new') remove(picking);
             setPicking(null);
             setOpen(null);
           }}

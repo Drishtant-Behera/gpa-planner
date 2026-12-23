@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createPlan, type Plan } from '../plan/plan';
 import { loadPlan, savePlan } from '../plan/storage';
 import type { GradeLevel, SchoolConfig } from '../schools/types';
@@ -6,6 +6,7 @@ import { leave } from './motion';
 import { Planner } from './Planner';
 import { Rules } from './Rules';
 import { Setup } from './Setup';
+import { showTheme, startingTheme } from './theme';
 import { ThemeButton } from './ThemeButton';
 
 export function App({ school }: { school: SchoolConfig }) {
@@ -15,6 +16,9 @@ export function App({ school }: { school: SchoolConfig }) {
 
   const stage = useRef<HTMLDivElement>(null);
   const planning = plan !== null && !editing;
+
+  // The first screen is always light; dark mode is only for the courses page.
+  useLayoutEffect(() => showTheme(planning ? startingTheme() : 'light'), [planning]);
 
   /** Rolls this screen away, then shows the next one from the top. */
   const changeScreen = (change: () => void) =>
@@ -42,7 +46,7 @@ export function App({ school }: { school: SchoolConfig }) {
 
   return (
     <div class="stage" ref={stage}>
-      <ThemeButton />
+      {planning && <ThemeButton />}
       {plan && planning ? (
         <Planner school={school} plan={plan} onChange={update} onEditSetup={() => changeScreen(() => setEditing(true))} />
       ) : (

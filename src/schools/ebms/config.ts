@@ -3,7 +3,7 @@
  *
  * The grading rules below were worked out from a real transcript and reproduce its GPAs to the
  * decimal; the transcript itself is private and is NOT in this repo. Anything not checked that way, or
- * against an official document, is marked unverified, and the UI says so when a student's GPA relies on it.
+ * against an official document, is marked unverified here. The site itself does not show that.
  *
  * The course catalog lives in data/ebms/*.csv (edit those, not this file).
  */
@@ -103,7 +103,7 @@ export const ebms: SchoolConfig = {
   ],
 
   // Not confirmed by the school: points for B and lower (we continue the usual scale), no level bonus on a
-  // failing grade, and +0.25 for every career major (checked for one). The `verified` flags above drive the
-  // note students see when their own GPA relies on one of the first two.
+  // failing grade, and +0.25 for every career major (checked for one). The `verified` flags above
+  // record the first two; the site does not show them.
   notIncluded: 'College courses taken outside school, such as at Middlesex College, are not included.',
 };
