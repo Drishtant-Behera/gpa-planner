@@ -4,6 +4,7 @@ import { pdfText } from '../import/pdf';
 import { readGenesis, type Imported, type ImportRow } from '../import/genesis';
 import { CAREER_MAJOR, findCourse, findMajor, plannedCourse, type Plan } from '../plan/plan';
 import type { GradeLevel, SchoolConfig } from '../schools/types';
+import { leave } from './motion';
 
 interface Props {
   school: SchoolConfig;
@@ -20,6 +21,7 @@ export function ImportDialog({ school, plan, onSave, onClose }: Props) {
   const [found, setFound] = useState<Imported | null>(null);
   const [skip, setSkip] = useState<number[]>([]);
   useEffect(() => dialog.current?.showModal(), []);
+  const close = () => leave(dialog.current, () => dialog.current?.close());
 
   const read = (pasted: string, ifNothing: string) => {
     const result = readGenesis(school, pasted, plan.grade, new Date());
@@ -45,11 +47,15 @@ export function ImportDialog({ school, plan, onSave, onClose }: Props) {
   const noGrades = found !== null && found.rows.every((r) => r.final === null && r.periods.every((l) => l === null));
 
   return (
-    <dialog ref={dialog} class="picker" aria-labelledby="import-title" onClose={onClose}>
+    <dialog ref={dialog} class="picker" aria-labelledby="import-title" onClose={onClose} onCancel={(e) => {
+        if (e.target !== dialog.current) return; // the file chooser sends one too
+        e.preventDefault();
+        close();
+      }}>
       <div class="picker-body">
         <header>
           <h2 id="import-title">{found ? 'Check your grades' : 'Import grades from Genesis'}</h2>
-          <button type="button" class="link" onClick={() => dialog.current?.close()}>
+          <button type="button" class="link" onClick={() => close()}>
             Close
           </button>
         </header>
@@ -149,7 +155,7 @@ export function ImportDialog({ school, plan, onSave, onClose }: Props) {
               <button type="button" class="add" onClick={() => setFound(null)}>
                 Start again
               </button>
-              <button type="button" class="primary" onClick={() => onSave(applyImport(school, plan, found, skip), years[years.length - 1] ?? plan.grade)}>
+              <button type="button" class="primary" onClick={() => leave(dialog.current, () => onSave(applyImport(school, plan, found, skip), years[years.length - 1] ?? plan.grade))}>
                 Save grades
               </button>
             </div>

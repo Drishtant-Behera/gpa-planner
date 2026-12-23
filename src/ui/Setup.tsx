@@ -19,8 +19,9 @@ export function Setup({ school, plan, onDone }: Props) {
   return (
     <main class="setup">
       <header class="setup-head">
-        <h1>Your GPA, the way {school.shortName} counts it</h1>
-        <p>Pick your grade and career major. We'll fill in your courses, and you add the letter grades.</p>
+        <img class="logo" src="./school-logo.png" alt="" width="96" height="96" />
+        <h1>{school.shortName} GPA Calculator</h1>
+        <p>Fill in your information below to see your estimated GPA, based on how {school.shortName} calculates it.</p>
       </header>
       <form
         class="setup-form"

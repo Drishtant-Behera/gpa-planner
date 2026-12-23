@@ -101,8 +101,6 @@ export interface SchoolConfig {
   starting: { levels: readonly string[]; subjects: Readonly<Record<GradeLevel, readonly string[]>> };
   careerMajors: readonly CareerMajor[];
   sources: readonly Source[];
-  /** What the app assumes because no source says, shown in the UI. */
-  assumptions: readonly string[];
   /** What the app leaves out, shown in the UI. */
   notIncluded: string;
 }

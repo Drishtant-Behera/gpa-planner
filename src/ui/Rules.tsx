@@ -4,10 +4,10 @@ import type { SchoolConfig } from '../schools/types';
 /** Shows the school's rules, so anyone (including guidance) can check how the numbers are made. */
 export function Rules({ school }: { school: SchoolConfig }) {
   return (
-    <details class="rules" id="rules">
-      <summary>How {school.shortName} GPA is worked out</summary>
+    <section class="rules" id="rules">
+      <h2>How {school.shortName} GPA is worked out</h2>
       <p>
-        Each letter is worth points. Weighted GPA adds a bonus for the course's level. Bigger courses count more: points are multiplied by credits, added up, and divided by total credits. A marking period counts for its share of the course: 1/{school.markingPeriods} for a full-year class, 1/3 for PE, all of it for Health.
+        Each letter is worth points. Weighted GPA adds a bonus for the course's level. Bigger courses count more: points are multiplied by credits, added up, and divided by total credits. Marking period grades count right away, each for its share of the course. Most classes run all {school.markingPeriods} marking periods. PE runs for 3 and Health for 1.
       </p>
       <div class="rules-tables">
         <table>
@@ -20,8 +20,8 @@ export function Rules({ school }: { school: SchoolConfig }) {
               return (
                 <tr key={l.letter}>
                   <th scope="row">{l.letter}</th>
-                  <td>{l.failing ? `Below ${above?.minPercent}` : `${l.minPercent}–${above ? above.minPercent - 1 : 100}`}{l.cutoffVerified ? '' : ' *'}</td>
-                  <td>{formatFixed(fromDecimal(l.points), 1)}{l.pointsVerified ? '' : ' *'}</td>
+                  <td>{l.failing ? `Below ${above?.minPercent}` : `${l.minPercent}–${above ? above.minPercent - 1 : 100}`}</td>
+                  <td>{formatFixed(fromDecimal(l.points), 1)}</td>
                 </tr>
               );
             })}
@@ -33,7 +33,7 @@ export function Rules({ school }: { school: SchoolConfig }) {
           </thead>
           <tbody>
             {school.levels.map((l) => (
-              <tr key={l.id}><th scope="row">{l.label}</th><td>+{l.bonus}{l.verified ? '' : ' *'}</td></tr>
+              <tr key={l.id}><th scope="row">{l.label}</th><td>+{l.bonus}</td></tr>
             ))}
           </tbody>
         </table>
@@ -44,9 +44,7 @@ export function Rules({ school }: { school: SchoolConfig }) {
           <li key={s.label}>{s.url ? <a href={s.url} rel="noreferrer">{s.label}</a> : s.label}: {s.used}</li>
         ))}
       </ul>
-      <h3>What we assume (*)</h3>
-      <ul>{school.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
       <p>{school.notIncluded}</p>
-    </details>
+    </section>
   );
 }

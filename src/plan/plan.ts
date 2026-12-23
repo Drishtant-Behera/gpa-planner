@@ -138,6 +138,21 @@ export function gradeIn(entry: Entry, slot: Slot): string | null {
   return slot === 'final' ? entry.final : (entry.periods[slot] ?? null);
 }
 
+/**
+ * False when a course has no class in a marking period: a short course that already has all its grades, or
+ * one of a pair that splits the year (Health runs 1 marking period, PE the other 3) while the other one meets.
+ */
+export function meetsIn(school: SchoolConfig, plan: Plan, grade: GradeLevel, index: number, slot: Slot): boolean {
+  const entries = plan.years[grade];
+  const entry = entries[index];
+  if (!entry || slot === 'final' || gradeIn(entry, slot) !== null) return true;
+  const runs = (e: Entry) => plannedCourse(school, plan, e).markingPeriods;
+  const length = runs(entry);
+  if (length >= school.markingPeriods) return true;
+  if (entry.periods.filter((l) => l !== null).length >= length) return false;
+  return !entries.some((e, i) => i !== index && runs(e) + length === school.markingPeriods && gradeIn(e, slot) !== null);
+}
+
 function editYear(plan: Plan, grade: GradeLevel, edit: (entries: readonly Entry[]) => Entry[]): Plan {
   return { ...plan, years: { ...plan.years, [grade]: edit(plan.years[grade]) } };
 }
@@ -171,11 +186,11 @@ export function removeCourse(plan: Plan, grade: GradeLevel, index: number): Plan
 }
 
 /** The next course after `index` with no grade in this slot, wrapping round; null when all are filled in. */
-export function nextUngraded(entries: readonly Entry[], index: number, slot: Slot): number | null {
+export function nextUngraded(entries: readonly Entry[], index: number, slot: Slot, meets: (index: number) => boolean = () => true): number | null {
   for (let step = 1; step < entries.length; step++) {
     const i = (index + step) % entries.length;
     const e = entries[i];
-    if (e && gradeIn(e, slot) === null) return i;
+    if (e && gradeIn(e, slot) === null && meets(i)) return i;
   }
   return null;
 }

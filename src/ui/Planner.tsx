@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  activeYears, addCourse, findMajor, gradeIn, nextUngraded, plannedCourse, removeCourse, setCredits, setGrade, summarize, swapCourse,
+  activeYears, addCourse, findMajor, gradeIn, meetsIn, nextUngraded, plannedCourse, removeCourse, setCredits, setGrade, summarize, swapCourse,
   type Entry, type Plan, type Slot,
 } from '../plan/plan';
 import type { GradeLevel, SchoolConfig } from '../schools/types';
 import { CourseRow } from './CourseRow';
 import { CoursePicker } from './CoursePicker';
 import { ImportDialog } from './ImportDialog';
+import { calm, LEAVE_MS } from './motion';
 import { Scoreboard } from './Scoreboard';
 
 interface Props {
@@ -38,16 +39,22 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
   // Finished years normally need only a final grade; keep marking periods reachable if some were typed.
   const usesPeriods = year === plan.grade || entries.some((e) => e.periods.some((l) => l !== null));
   const activeSlot: Slot = usesPeriods ? slot : 'final';
+  const meeting = entries.filter((_, i) => meetsIn(school, plan, year, i, activeSlot)).length;
   const graded = entries.filter((e) => gradeIn(e, activeSlot) !== null).length;
 
   // After a letter is picked, move on: to the next course's letters, or back to the grade just entered.
   useEffect(() => {
-    if (!moveFocus.current) return;
+    if (!moveFocus.current) return undefined;
     moveFocus.current = false;
     const row = list.current?.querySelector<HTMLElement>('.course.is-open') ?? null;
     row?.querySelector<HTMLElement>('.letters button')?.focus({ preventScroll: true });
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    row?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    if (calm()) {
+      row?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    // Wait for the letters to finish rolling out, so the row's full height is known.
+    const timer = setTimeout(() => row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), LEAVE_MS);
+    return () => clearTimeout(timer);
   }, [open]);
 
   const showYear = (g: GradeLevel) => {
@@ -59,7 +66,7 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
   const pickLetter = (index: number, letter: string | null) => {
     const next = setGrade(plan, year, index, activeSlot, letter);
     onChange(next);
-    const to = letter === null ? null : nextUngraded(next.years[year], index, activeSlot);
+    const to = letter === null ? null : nextUngraded(next.years[year], index, activeSlot, (i) => meetsIn(school, next, year, i, activeSlot));
     if (to === null) list.current?.querySelectorAll<HTMLElement>('.grade')[index]?.focus();
     moveFocus.current = to !== null;
     setOpen(to);
@@ -68,7 +75,10 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
   return (
     <main class="planner">
       <header class="top">
-        <h1>GPA Planner</h1>
+        <h1>
+          <img class="logo" src="./school-logo.png" alt="" width="96" height="96" />
+          {school.shortName} GPA Calculator
+        </h1>
         <p>
           {plan.grade}th grade, {findMajor(school, plan.majorId).name}{' '}
           <button type="button" class="link" onClick={onEditSetup}>
@@ -107,10 +117,10 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
           <div class="tools">
             <div class="progress">
               <p>
-                {graded} of {entries.length} grades added
+                {graded} of {meeting} grades added
               </p>
               <div class="bar" aria-hidden="true">
-                <div style={{ transform: `scaleX(${entries.length ? graded / entries.length : 0})` }} />
+                <div style={{ transform: `scaleX(${meeting ? graded / meeting : 0})` }} />
               </div>
             </div>
             <button type="button" class="import-open" onClick={() => setImporting(true)}>
@@ -132,6 +142,7 @@ export function Planner({ school, plan, onChange, onEditSetup }: Props) {
                 school={school}
                 course={plannedCourse(school, plan, entry)}
                 letter={gradeIn(entry, activeSlot)}
+                meets={meetsIn(school, plan, year, i, activeSlot)}
                 overridden={activeSlot !== 'final' && entry.final !== null}
                 open={open === i}
                 onToggle={() => setOpen(open === i ? null : i)}

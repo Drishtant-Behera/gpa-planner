@@ -3,7 +3,7 @@
  *
  * The grading rules below were worked out from a real transcript and reproduce its GPAs to the
  * decimal; the transcript itself is private and is NOT in this repo. Anything not checked that way, or
- * against an official document, is marked unverified and listed in assumptions, and the UI says so.
+ * against an official document, is marked unverified, and the UI says so when a student's GPA relies on it.
  *
  * The course catalog lives in data/ebms/*.csv (edit those, not this file).
  */
@@ -78,10 +78,6 @@ export const ebms: SchoolConfig = {
       used: 'Course list by grade and level, the percent-to-letter scale, the minimum grade of 50, and that grades are weighted (+0.25 CP, +0.5 Honors, +1.0 AP).',
     },
     {
-      label: 'A real EBMS transcript (private, not published)',
-      used: 'Letter points A+ to B+, bonuses, credits (core 5, PE 3.75, Health 1.25, career major 10 and 15), marking-period credit, and 4-decimal half-up rounding. The GPAs it shows are reproduced exactly.',
-    },
-    {
       label: 'The Genesis gradebook (private, not published)',
       used: 'That percentages are rounded before they become letters, that 86 is a B+, and that Health runs for one marking period.',
     },
@@ -100,12 +96,14 @@ export const ebms: SchoolConfig = {
       url: 'https://nj.gov/education/code/current/title6a/chap8.pdf',
       used: 'Credits follow class time across the year, so a half-year course is worth half of a full-year one. With the block schedule in the School Profile, this also gives 20 credits for the 12th-grade career major: every year adds up to 40.',
     },
+    {
+      label: 'Tested against a real EBMS transcript',
+      used: 'The calculator\'s GPAs matched it exactly. The transcript is private, so it isn\'t posted here.',
+    },
   ],
 
-  assumptions: [
-    'B and lower: the school publishes the letters but not their points. We use the usual scale, which continues the pattern of the grades we did check (A 4.0, A- 3.7, B+ 3.3).',
-    'A failing grade gets no level bonus.',
-    'Every career major gets the same +0.25. We checked this for one major.',
-  ],
+  // Not confirmed by the school: points for B and lower (we continue the usual scale), no level bonus on a
+  // failing grade, and +0.25 for every career major (checked for one). The `verified` flags above drive the
+  // note students see when their own GPA relies on one of the first two.
   notIncluded: 'College courses taken outside school, such as at Middlesex College, are not included.',
 };

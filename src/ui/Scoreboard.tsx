@@ -50,7 +50,7 @@ export function Scoreboard({ summary }: { summary: PlanSummary }) {
                   <li key={u}>{u}</li>
                 ))}
               </ul>
-              <a href="#rules" onClick={() => document.querySelector('#rules')?.setAttribute('open', '')}>
+              <a href="#rules">
                 See how we worked out the rules
               </a>
             </div>

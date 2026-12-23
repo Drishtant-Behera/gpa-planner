@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { findLevel } from '../engine/gpa';
 import { CAREER_MAJOR, findCourse, findMajor, plannedCourse, type Plan } from '../plan/plan';
 import type { Course, GradeLevel, SchoolConfig } from '../schools/types';
+import { leave } from './motion';
 import { Notebook } from './Notebook';
 
 interface Props {
@@ -18,6 +19,7 @@ export function CoursePicker({ school, plan, year, index, onPick, onRemove, onCl
   const dialog = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState('');
   useEffect(() => dialog.current?.showModal(), []);
+  const close = () => leave(dialog.current, () => dialog.current?.close());
 
   const entry = index === 'new' ? undefined : plan.years[year][index];
   const current = entry && findCourse(school, entry.courseId);
@@ -43,14 +45,19 @@ export function CoursePicker({ school, plan, year, index, onPick, onRemove, onCl
       class="picker"
       aria-labelledby="picker-title"
       onClose={onClose}
+      onCancel={(e) => {
+        if (e.target !== dialog.current) return; // the file chooser sends one too
+        e.preventDefault();
+        close();
+      }}
       onClick={(e) => {
-        if (e.target === dialog.current) dialog.current?.close();
+        if (e.target === dialog.current) close();
       }}
     >
       <div class="picker-body">
         <header>
           <h2 id="picker-title">{entry ? `Swap ${plannedCourse(school, plan, entry).name}` : 'Add a course'}</h2>
-          <button type="button" class="link" onClick={() => dialog.current?.close()}>
+          <button type="button" class="link" onClick={() => close()}>
             Close
           </button>
         </header>
@@ -60,7 +67,7 @@ export function CoursePicker({ school, plan, year, index, onPick, onRemove, onCl
             <section key={g.title}>
               <h3>{g.title}</h3>
               {g.courses.map((c) => (
-                <button key={c.id} type="button" class="option" aria-pressed={c.id === current?.id} onClick={() => (c.id === current?.id ? dialog.current?.close() : onPick(c.id))}>
+                <button key={c.id} type="button" class="option" aria-pressed={c.id === current?.id} onClick={() => (c.id === current?.id ? close() : leave(dialog.current, () => onPick(c.id)))}>
                   <Notebook name={c.subject === CAREER_MAJOR ? findMajor(school, plan.majorId).name : c.name} subject={c.subject} />
                   <span>
                     <strong>{c.name}</strong>
@@ -78,7 +85,7 @@ export function CoursePicker({ school, plan, year, index, onPick, onRemove, onCl
         <footer>
           <span>The + number is what a course adds to your weighted GPA points.</span>
           {current && (
-            <button type="button" class="link" onClick={onRemove}>
+            <button type="button" class="link" onClick={() => leave(dialog.current, onRemove)}>
               Remove this course
             </button>
           )}
